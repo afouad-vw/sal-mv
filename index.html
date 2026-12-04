@@ -69,7 +69,7 @@ nav a:hover,nav a:focus-visible{opacity:1;background:rgba(244,236,224,.1);outlin
 .cnt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);z-index:5;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #cue2{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .5s}#cue2::after{content:"";width:1px;height:26px;background:linear-gradient(var(--bronze),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
 .rig{position:absolute;inset:-2%;will-change:transform}
-.layer{position:absolute;opacity:0;visibility:hidden;will-change:transform,opacity,filter}
+.layer{position:absolute;opacity:0;visibility:hidden;will-change:transform,opacity,filter;transform-origin:50% 50%}
 .layer img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .layer.vis{visibility:visible}
 .sheen{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;background:radial-gradient(40% 50% at 30% 40%,rgba(255,214,160,.55),transparent 70%),radial-gradient(35% 45% at 75% 65%,rgba(120,160,220,.35),transparent 70%);animation:sheen 22s ease-in-out infinite alternate}
@@ -502,11 +502,11 @@ function frame(now){
  const t=(now-T0)/1000;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
  rig.style.transform='perspective(1400px) translate3d('+(-mx*16)+'px,'+(-my*10)+'px,0) rotateY('+(mx*2)+'deg) rotateX('+(-my*1.4)+'deg)';
  const i=Math.min(Math.floor(Q),N-1),u=Q-i;
- L.forEach((d,k)=>{const S=SCN[k];let o=0,s,org='50% 50%',z=1,br=1;
+ L.forEach((d,k)=>{const S=SCN[k];let o=0,zt=1,fx=.5,fy=.5,z=1,br=1;
   const kb=1.06+.035*Math.sin(t/11+k*1.7),px=Math.sin(t/13+k)*1.1,py=Math.cos(t/15+k*.7)*.8;
-  if(k===i){o=1;z=1;s=kb;if(S.out&&u>0){s*=1+(S.out.s-1)*.5*u;org=S.out.x*100+'% '+S.out.y*100+'%';br=1+.06*Math.sin(u*Math.PI)}if(u>.97)o=0}
-  else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.55;o=sm(0,.7,u);z=2;s=kb*(is+(1-is)*u);org=S.inn.x*100+'% '+S.inn.y*100+'%';br=1+.06*Math.sin(u*Math.PI)}
-  if(o>0){d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transformOrigin=org;d.style.transform='translate('+px+'%,'+py+'%) scale('+s+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
+  if(k===i){o=u>.97?0:1;if(S.out&&u>0){zt=1+(S.out.s-1)*.5*u;fx=S.out.x;fy=S.out.y;br=1+.06*Math.sin(u*Math.PI)}}
+  else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.55;o=sm(0,.7,u);z=2;zt=is+(1-is)*u;fx=S.inn.x;fy=S.inn.y;br=1+.06*Math.sin(u*Math.PI)}
+  if(o>0){const ox=(fx-.5)*W,oy=(fy-.5)*H;d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
   d.classList.toggle('live',!anim&&Math.abs(Q-k)<.001&&!drawerOpen)});
  CAPS.forEach((c,k)=>{const dd=Q-k,o=1-sm(.03,.32,Math.abs(dd));c.style.opacity=o;const y=-dd*50;c.style.transform=(k===0&&!mob()?'translateY(calc(-45% + '+y+'px))':'translateY('+y+'px)');c.classList.toggle('on',o>.6)});
  const ci=Math.round(Q);
