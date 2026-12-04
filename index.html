@@ -64,7 +64,7 @@ nav a:hover,nav a:focus-visible{opacity:1;background:rgba(244,236,224,.1);outlin
 
 <style>
 #cam{position:relative;height:100vh;height:100svh}
-.stage{position:relative;height:100%;overflow:hidden;background:#0a121e;touch-action:none}
+.stage{position:relative;height:100%;overflow:hidden;background:#0a121e;touch-action:pan-y}
 #dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .cnt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);z-index:5;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #cue2{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .5s}#cue2::after{content:"";width:1px;height:26px;background:linear-gradient(var(--bronze),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
@@ -72,6 +72,7 @@ nav a:hover,nav a:focus-visible{opacity:1;background:rgba(244,236,224,.1);outlin
 .layer{position:absolute;opacity:0;visibility:hidden;will-change:transform,opacity,filter;transform-origin:50% 50%}
 .layer img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .layer.vis{visibility:visible}
+.bg0 img{filter:blur(28px) brightness(.55) saturate(1.1)}
 .sheen{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;background:radial-gradient(40% 50% at 30% 40%,rgba(255,214,160,.55),transparent 70%),radial-gradient(35% 45% at 75% 65%,rgba(120,160,220,.35),transparent 70%);animation:sheen 22s ease-in-out infinite alternate}
 @keyframes sheen{0%{transform:translate(-4%,-2%) rotate(0deg)}100%{transform:translate(5%,3%) rotate(8deg)}}
 .shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(8,14,24,0) 45%,rgba(8,14,24,.5) 100%),linear-gradient(0deg,rgba(8,14,24,.45),rgba(8,14,24,0) 28%)}
@@ -427,7 +428,7 @@ const SCN=[
 ];
 const HS=[
  {s:0,x:.565,y:.5,l:'Visit and book',st:'Pre-living',img:'c_viewing',t:'Find, visit and sign in a day',p:'A 3D tour and an AI assistant help residents choose; a SAL host shows the apartment; the contract is signed online.',li:['3D virtual tour of every apartment type','AI assistant in English and Arabic','Viewings in person or by live video, with TCS coffee','Flexible nightly, monthly and yearly plans','Digital contract, ID checks and online payment'],by:['SAL','Roux','TCS']},
- {s:0,x:.25,y:.72,l:'Prepare the move',st:'Pre-living',img:'c_tray',t:'Arrive to a home that is ready',p:'The resident profile sets everything before the first night: diet, family, pets and arrival time.',li:['Resident profile: diet, allergies, kids, pets','Fridge and pantry stocked before arrival','Home kits: baby, office, kitchen, pet','Relocation help: schools, doctors, movers, paperwork'],by:['MRKT','SAL','Roux']},
+ {s:0,x:.8,y:.42,l:'Prepare the move',st:'Pre-living',img:'c_tray',t:'Arrive to a home that is ready',p:'The resident profile sets everything before the first night: diet, family, pets and arrival time.',li:['Resident profile: diet, allergies, kids, pets','Fridge and pantry stocked before arrival','Home kits: baby, office, kitchen, pet','Relocation help: schools, doctors, movers, paperwork'],by:['MRKT','SAL','Roux']},
  {s:1,x:.47,y:.6,l:'Mobile key',st:'Arrival',img:'c_key',t:'Your phone is the key',p:'Digital check-in and a mobile key open the building and the apartment; guest passes are shared in a tap.',li:['Digital check-in, no front-desk queue','Mobile key for the building and apartment','Guest and delivery passes','A first-week guide in the app'],by:['Roux','SAL']},
  {s:1,x:.71,y:.66,l:'The welcome',st:'Arrival',img:'c_tray',t:'A welcome tray from the TCS kitchen',p:'Fresh bakes, coffee and local sweets on the counter, and a host who gives a ten-minute tour of the building.',li:['Host at the door and a short building tour','TCS welcome tray on arrival','Introduction to the community manager','A settle-in check after three days'],by:['SAL','TCS']},
  {s:2,x:.14,y:.7,l:'Community FoodBox',st:'Everyday life · Food',img:'c_foodbox',t:'Fresh food, any hour',p:'A smart vending wall in the lobby with fresh meals, salads, juices and groceries, stocked to what residents order.',li:['Fresh meals and essentials around the clock','Stock planned from resident demand','Allergies from the profile applied to every order','Weekly meal plans and family boxes'],by:['SAL','MRKT','Roux']},
@@ -454,6 +455,7 @@ const N=SCN.length;
 let got=0;
 const L=SCN.map((s,i)=>{const d=document.createElement('div');d.className='layer';const im=new Image();im.alt='';im.decoding='async';im.onload=im.onerror=()=>{got++;$('#lbar').style.transform='scaleX('+got/N+')';$('#lnum').textContent=got<N?'Preparing the building · '+Math.round(got/N*100)+'%':'Welcome';if(got===N)setTimeout(()=>{$('#load').classList.add('done');place()},350)};im.src='img/'+s.img+'.jpg';d.appendChild(im);rig.appendChild(d);return d});
 setTimeout(()=>$('#load').classList.add('done'),12000);
+const BG=document.createElement('div');BG.className='layer bg0';BG.innerHTML='<img src="img/s1.jpg" alt="">';rig.prepend(BG);
 /* hotspots */
 HS.forEach((h,i)=>{const e=document.createElement('div');e.className='hs'+(h.x>.68?' left':'');e.style.left=h.x*100+'%';e.style.top=h.y*100+'%';
  e.innerHTML='<div class="pv"><img src="'+thumb(h.img)+'" alt="" loading="lazy"><div><b>'+h.t+'</b><span>Select to explore</span></div></div><button class="hb"><span class="dot"></span><span class="lab">'+h.l+'</span></button>';
@@ -465,14 +467,15 @@ document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>openD(+b.datase
 $('#rail').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'"><span>'+s.st.split(' · ')[0]+'</span><i></i></button>').join('');
 const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=()=>goScene(+b.dataset.i));
 /* geometry */
-let vw,vh,W,H,LX=[],LY=0,RW,RH;
+let vw,vh,W,H,LX=[],LY=0,RW,RH,WL=[],HL=[],TL=[];
 function lay(){vw=innerWidth;vh=stage.clientHeight;RW=vw*1.04;RH=vh*1.04;W=Math.max(RW,RH*AR);H=W/AR;LY=(RH-H)/2;
- L.forEach((d,i)=>{const xs=HS.filter(h=>h.s===i).map(h=>h.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);let lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2;LX[i]=lx;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:LY+'px'})});
+ L.forEach((d,i)=>{let w=W,h=H,lx,ty=LY;if(i===0){w=vw;h=w/AR;lx=vw*.02;ty=(RH-h)/2-(mob()?vh*.13:0)}else{const xs=HS.filter(q=>q.s===i).map(q=>q.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2}LX[i]=lx;WL[i]=w;HL[i]=h;TL[i]=ty;Object.assign(d.style,{width:w+'px',height:h+'px',left:lx+'px',top:ty+'px'})});
+ Object.assign(BG.style,{width:W+'px',height:H+'px',left:(RW-W)/2+'px',top:LY+'px'});
  dust.width=vw*devicePixelRatio;dust.height=vh*devicePixelRatio;place()}
 /* keep each caption clear of its points: try four corners, keep the one with least overlap */
 function place(){CAPS.forEach((c,k)=>{if(k===0)return;c.style.left=c.style.right=c.style.top=c.style.bottom='';if(mob())return;
  const cw=c.offsetWidth,ch=c.offsetHeight,ox=-vw*.02,oy=-vh*.02;
- const pts=HS.filter(h=>h.s===k).map(h=>{const x=ox+LX[k]+h.x*W,y=oy+LY+h.y*H,lw=h.l.length*8+70;return h.x>.68?[x-lw,y-26,x+26,y+26]:[x-26,y-26,x+lw,y+26]});
+ const pts=HS.filter(h=>h.s===k).map(h=>{const x=ox+LX[k]+h.x*WL[k],y=oy+TL[k]+h.y*HL[k],lw=h.l.length*8+70;return h.x>.68?[x-lw,y-26,x+26,y+26]:[x-26,y-26,x+lw,y+26]});
  const m=Math.max(vw*.05,20),C=[{left:m,top:100},{left:m,top:vh-ch-90},{left:vw-cw-110,top:100},{left:vw-cw-110,top:vh-ch-120}];
  let best=C[0],bo=1e12;C.forEach((p,j)=>{const r=[p.left-30,p.top-20,p.left+cw+30,p.top+ch+20];let o=0;pts.forEach(q=>{const w=Math.min(r[2],q[2])-Math.max(r[0],q[0]),h=Math.min(r[3],q[3])-Math.max(r[1],q[1]);if(w>0&&h>0)o+=w*h});o+=j*.5;if(o<bo){bo=o;best=p}});
  c.style.left=best.left+'px';c.style.top=best.top+'px';c.style.bottom='auto'})}
@@ -489,7 +492,7 @@ addEventListener('wheel',e=>{if(drawerOpen||e.ctrlKey||Math.abs(e.deltaX)>Math.a
  e.preventDefault();clearTimeout(quiet);quiet=setTimeout(()=>{busy=false;acc=0},180);if(busy||anim)return;acc+=e.deltaY;if(Math.abs(acc)>18){busy=true;acc=0;stepCam(dir)}},{passive:false});
 let ty=null,tl=false;
 addEventListener('touchstart',e=>{if(drawerOpen)return;ty=e.touches[0].clientY;tl=atTop()},{passive:true});
-addEventListener('touchmove',e=>{if(drawerOpen||ty==null||!tl)return;const dy=ty-e.touches[0].clientY;if(dy>0&&Math.round(Q)>=N-1&&!anim){tl=false;return}e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(drawerOpen||ty==null||!tl)return;e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty==null)return;const dy=ty-e.changedTouches[0].clientY;if(tl&&Math.abs(dy)>34&&!anim)stepCam(Math.sign(dy));ty=null;tl=false},{passive:true});
 addEventListener('keydown',e=>{if(drawerOpen||!atTop())return;const k=e.key;let d=0;if(k==='ArrowDown'||k==='PageDown'||k===' ')d=1;if(k==='ArrowUp'||k==='PageUp')d=-1;if(!d||(d>0&&Math.round(Q)>=N-1))return;e.preventDefault();if(!anim)stepCam(d)});
 /* drifting light motes */
@@ -503,11 +506,12 @@ function frame(now){
  rig.style.transform='perspective(1400px) translate3d('+(-mx*16)+'px,'+(-my*10)+'px,0) rotateY('+(mx*2)+'deg) rotateX('+(-my*1.4)+'deg)';
  const i=Math.min(Math.floor(Q),N-1),u=Q-i;
  L.forEach((d,k)=>{const S=SCN[k];let o=0,zt=1,fx=.5,fy=.5,z=1,br=1;
-  const kb=1.06+.035*Math.sin(t/11+k*1.7),px=Math.sin(t/13+k)*1.1,py=Math.cos(t/15+k*.7)*.8;
+  const kb=k?1.06+.035*Math.sin(t/11+k*1.7):1.008+.006*Math.sin(t/9),px=Math.sin(t/13+k)*(k?1.1:.25),py=Math.cos(t/15+k*.7)*(k?.8:.3);
   if(k===i){o=u>.97?0:1;if(S.out&&u>0){zt=1+(S.out.s-1)*.5*u;fx=S.out.x;fy=S.out.y;br=1+.06*Math.sin(u*Math.PI)}}
   else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.55;o=sm(0,.7,u);z=2;zt=is+(1-is)*u;fx=S.inn.x;fy=S.inn.y;br=1+.06*Math.sin(u*Math.PI)}
-  if(o>0){const ox=(fx-.5)*W,oy=(fy-.5)*H;d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
+  if(o>0){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
   d.classList.toggle('live',!anim&&Math.abs(Q-k)<.001&&!drawerOpen)});
+ const o0=L[0].classList.contains('vis')?+L[0].style.opacity:0;BG.classList.toggle('vis',o0>0);BG.style.opacity=o0;BG.style.transform=L[0].style.transform.replace(/scale\(([\d.]+)\)$/,'scale(1.15)');
  CAPS.forEach((c,k)=>{const dd=Q-k,o=1-sm(.03,.32,Math.abs(dd));c.style.opacity=o;const y=-dd*50;c.style.transform=(k===0&&!mob()?'translateY(calc(-45% + '+y+'px))':'translateY('+y+'px)');c.classList.toggle('on',o>.6)});
  const ci=Math.round(Q);
  if(ci!==lastI){RB.forEach((b,k)=>b.classList.toggle('on',k===ci));const lv=SCN[ci].lvl;if(lv!==lastLvl){const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=lv;b.classList.remove('swap')},260);lastLvl=lv}lastI=ci;$('#cnt').textContent=(ci+1)+' / '+N;$('#cue2').style.opacity=ci<N-1?1:0}
