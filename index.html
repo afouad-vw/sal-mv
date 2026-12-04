@@ -61,6 +61,7 @@ header>*{pointer-events:auto}
 .bb{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(36px) brightness(.55) saturate(1.1);opacity:0;transition:opacity .3s}
 #tv{position:absolute;z-index:3;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s;background:transparent}
 #tv.on{opacity:1}
+#bv.flying .cap,#bv.flying .pin,#bv.flying .rail,#bv.flying .cnt,#bv.flying .secw{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
 .motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,rgba(10,18,32,0) 50%,rgba(10,18,32,.42) 100%),linear-gradient(0deg,rgba(10,18,32,.55),rgba(10,18,32,0) 30%)}
 /* pins */
@@ -343,8 +344,8 @@ function animateTo(to){if(clipOn&&clipStop)clipStop();to=cl(to,0,N-1);if(to===Q&
  if(anim)cancelAnimationFrame(anim);const tick=n=>{const t=Math.min(1,(n-t0)/dur);Q=from+(to-from)*easeS(t);if(t<1)anim=requestAnimationFrame(tick);else{Q=to;anim=null}};anim=requestAnimationFrame(tick)}
 function step(dir){const b=Math.round(Q);if((dir<0&&b<=0)||(dir>0&&b>=N-1))return;const to=b+dir;if(CLIP[Math.min(b,to)])playClip(b,to);else animateTo(to)}
 /* drone clips between scenes: forward file going down, reversed file going up */
-const CLIP={0:'k1_k2',1:'k2_k3'},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
-Object.keys(CLIP).forEach(k=>['','_r'].forEach(s=>{const u='vid/'+CLIP[k]+s+'.mp4';fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})}));
+const CLIP={0:'k1_k2',1:'k2_k3'},FLY={'Concierge':'k3_concierge'},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
+Object.values(CLIP).concat(Object.values(FLY)).forEach(n=>['','_r'].forEach(s=>{const u='vid/'+n+s+'.mp4';fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})}));
 function playClip(from,to){const fwd=to>from,u='vid/'+CLIP[Math.min(from,to)]+(fwd?'':'_r')+'.mp4';let done=false,started=false;
  const box=p=>{const l=LX[from]+(LX[to]-LX[from])*p;Object.assign(tv.style,{left:l+'px',top:TL[from]+'px',width:WL[from]+'px',height:HL[from]+'px'})};box(0);
  const fallback=()=>{if(done)return;done=true;clipOn=false;tv.classList.remove('on');anim=null;animateTo(to)};
@@ -366,10 +367,18 @@ function leave(){if(popOpen)closeP();mode='world';$('#bv').classList.add('off');
 $('#back').onclick=leave;$('#home').onclick=()=>{if(mode==='bld')leave()};
 /* pop-up */
 let popOpen=false,pc=0;const pop=$('#pop');
-function openP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i,mob()?'300%':'250%');
+function openP(i){if(!popOpen&&mode==='bld'&&FLY[HS[i].l]&&!anim){flyTo(i);return}showP(i)}
+function showP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i,mob()?'300%':'250%');
  $('#pS').textContent=h.st;$('#pT').textContent=h.t;$('#pP').textContent=h.p;$('#pL').innerHTML=h.li.map(x=>'<li>'+x+'</li>').join('');$('#pB').innerHTML='<span>Delivered by</span>'+h.by.map(x=>'<b>'+x+'</b>').join('');
  $('#ppan').scrollTop=0;if(!popOpen){pop.classList.add('open');popOpen=true;setTimeout(()=>$('#pX').focus(),60)}}
-function closeP(){pop.classList.remove('open');popOpen=false}
+function closeP(){pop.classList.remove('open');popOpen=false;if(flown){const f=flown;flown=null;runClip('vid/'+f.n+'_r.mp4',f.s,()=>{$('#bv').classList.remove('flying');tv.classList.remove('on');anim=null})}}
+/* fly-in to a feature: play the clip, open the card on its last frame; closing flies back */
+let flown=null;
+function runClip(u,s,end){anim=-1;clipOn=false;let ok=false,fin=false;Object.assign(tv.style,{left:LX[s]+'px',top:TL[s]+'px',width:WL[s]+'px',height:HL[s]+'px'});
+ tv.src=BLOB[u]||u;tv.playbackRate=1.25;tv.onplaying=()=>{if(!ok){ok=true;tv.classList.add('on')}};
+ const f=()=>{if(fin)return;fin=true;end(ok)};tv.onended=f;tv.onerror=f;const pr=tv.play();if(pr&&pr.catch)pr.catch(f);setTimeout(()=>{if(!ok)f()},4000)}
+function flyTo(i){const n=FLY[HS[i].l],s=HS[i].s;$('#bv').classList.add('flying');
+ runClip('vid/'+n+'.mp4',s,ok=>{if(!ok){$('#bv').classList.remove('flying');tv.classList.remove('on');anim=null;showP(i);return}flown={n,s};showP(i)})}
 $('#pX').onclick=closeP;$('#pbg').onclick=closeP;$('#pPrev').onclick=()=>openP((pc-1+HS.length)%HS.length);$('#pNext').onclick=()=>openP((pc+1)%HS.length);
 /* frame loop */
 let mx=0,my=0,tmx=0,tmy=0,lastI=-1,T0=performance.now();
