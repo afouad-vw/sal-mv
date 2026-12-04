@@ -343,7 +343,7 @@ function animateTo(to){if(clipOn&&clipStop)clipStop();if(holdK>=0){holdK=-1;tv.c
  if(anim)cancelAnimationFrame(anim);const tick=n=>{const t=Math.min(1,(n-t0)/dur);Q=from+(to-from)*easeS(t);if(t<1)anim=requestAnimationFrame(tick);else{Q=to;anim=null}};anim=requestAnimationFrame(tick)}
 function step(dir){const b=Math.round(Q);if((dir<0&&b<=0)||(dir>0&&b>=N-1))return;const to=b+dir;if(CLIP[Math.min(b,to)])playClip(b,to);else animateTo(to)}
 /* drone clips between scenes: forward file going down, reversed file going up */
-const CLIP={0:'k1_k2',1:'k2_k3'},FLY={'Concierge':'k3_concierge'},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
+const CLIP={},FLY={},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
 const PEND={};function want(n){['','_r'].forEach(s=>{const u='vid/'+n+s+'.mp4';if(BLOB[u]||PEND[u])return;PEND[u]=1;fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})})}
 function near(c){[c-1,c].forEach(k=>{if(CLIP[k])want(CLIP[k])});HS.forEach(h=>{if(h.s===c&&FLY[h.l])want(FLY[h.l])})}
 let holdK=-1;function tvBox(s,l){Object.assign(tv.style,{left:(l==null?LX[s]:l)+'px',top:TL[s]+'px',width:WL[s]+'px',height:HL[s]+'px'})}
