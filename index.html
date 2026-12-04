@@ -130,7 +130,7 @@ nav a:hover,nav a:focus-visible{opacity:1;background:rgba(244,236,224,.1);outlin
 .lvl b.swap{opacity:0;transform:translateY(10px)}
 .prog{position:absolute;left:0;bottom:0;height:2px;background:var(--bronze);width:0;z-index:5}
 @media(max-width:760px){.cnt{display:none}}
-@media(max-width:760px){.rail{display:none}.hs{display:none}.cap,.cap.top{top:auto;bottom:72px;left:18px;width:calc(100vw - 36px)}.hero{top:auto;bottom:86px}.hero .lockup{display:none}.cap h2{font-size:29px}.hero h1{font-size:40px}.cap p{font-size:15.5px;margin-top:10px}.cap .st{margin-bottom:8px;font-size:13px}.ex{margin-top:14px}.ex button{font-size:13.5px;padding:8px 13px}.lvl{bottom:16px;left:18px;right:auto;text-align:left;display:flex;align-items:baseline;gap:10px}.lvl b{font-size:20px}.lvl small{font-size:12px}.shade{background:linear-gradient(0deg,rgba(8,14,24,.92) 0%,rgba(8,14,24,.55) 40%,rgba(8,14,24,0) 64%)}.cap::before{display:none}.scrollcue{margin-top:18px}}
+@media(max-width:760px){.rail{display:none}.hs{display:none}.cap,.cap.top{top:auto;bottom:72px;left:18px;width:calc(100vw - 36px)}.hero{top:auto;bottom:64px}.hero .lockup{display:none}.cap h2{font-size:29px}.hero h1{font-size:34px}.cap p{font-size:15.5px;margin-top:10px}.cap .st{margin-bottom:8px;font-size:13px}.ex{margin-top:14px}.ex button{font-size:13.5px;padding:8px 13px}.lvl{bottom:16px;left:18px;right:auto;text-align:left;display:flex;align-items:baseline;gap:10px}.lvl b{font-size:20px}.lvl small{font-size:12px}.shade{background:linear-gradient(0deg,rgba(8,14,24,.92) 0%,rgba(8,14,24,.55) 40%,rgba(8,14,24,0) 64%)}.cap::before{display:none}.scrollcue{margin-top:18px}}
 </style>
 <section id="cam" aria-label="Walk through the building">
   <div class="stage" id="stage">
@@ -469,7 +469,7 @@ const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=
 /* geometry */
 let vw,vh,W,H,LX=[],LY=0,RW,RH,WL=[],HL=[],TL=[];
 function lay(){vw=innerWidth;vh=stage.clientHeight;RW=vw*1.04;RH=vh*1.04;W=Math.max(RW,RH*AR);H=W/AR;LY=(RH-H)/2;
- L.forEach((d,i)=>{let w=W,h=H,lx,ty=LY;if(i===0&&!mob()){w=vw;h=w/AR;lx=vw*.02;ty=(RH-h)/2}else{const xs=HS.filter(q=>q.s===i).map(q=>q.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2}LX[i]=lx;WL[i]=w;HL[i]=h;TL[i]=ty;Object.assign(d.style,{width:w+'px',height:h+'px',left:lx+'px',top:ty+'px'})});
+ L.forEach((d,i)=>{let w=W,h=H,lx,ty=LY;if(i===0&&!mob()){w=vw;h=w/AR;lx=vw*.02;ty=(RH-h)/2}else if(i===0){w=vw/.49;h=w/AR;lx=vw*.02-.145*w;ty=vh*.02+Math.max(58,(vh*.62-h)/2)}else{const xs=HS.filter(q=>q.s===i).map(q=>q.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2}LX[i]=lx;WL[i]=w;HL[i]=h;TL[i]=ty;Object.assign(d.style,{width:w+'px',height:h+'px',left:lx+'px',top:ty+'px'})});
  Object.assign(BG.style,{width:W+'px',height:H+'px',left:(RW-W)/2+'px',top:LY+'px'});
  dust.width=vw*devicePixelRatio;dust.height=vh*devicePixelRatio;place()}
 /* keep each caption clear of its points: try four corners, keep the one with least overlap */
