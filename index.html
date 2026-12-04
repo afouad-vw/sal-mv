@@ -469,7 +469,7 @@ const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=
 /* geometry */
 let vw,vh,W,H,LX=[],LY=0,RW,RH,WL=[],HL=[],TL=[];
 function lay(){vw=innerWidth;vh=stage.clientHeight;RW=vw*1.04;RH=vh*1.04;W=Math.max(RW,RH*AR);H=W/AR;LY=(RH-H)/2;
- L.forEach((d,i)=>{let w=W,h=H,lx,ty=LY;if(i===0){w=vw;h=w/AR;lx=vw*.02;ty=(RH-h)/2-(mob()?vh*.13:0)}else{const xs=HS.filter(q=>q.s===i).map(q=>q.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2}LX[i]=lx;WL[i]=w;HL[i]=h;TL[i]=ty;Object.assign(d.style,{width:w+'px',height:h+'px',left:lx+'px',top:ty+'px'})});
+ L.forEach((d,i)=>{let w=W,h=H,lx,ty=LY;if(i===0&&!mob()){w=vw;h=w/AR;lx=vw*.02;ty=(RH-h)/2}else{const xs=HS.filter(q=>q.s===i).map(q=>q.x);const cx=mob()?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);lx=RW/2-cx*W;lx=Math.min(0,Math.max(RW-W,lx));if(W<=RW*1.05)lx=(RW-W)/2}LX[i]=lx;WL[i]=w;HL[i]=h;TL[i]=ty;Object.assign(d.style,{width:w+'px',height:h+'px',left:lx+'px',top:ty+'px'})});
  Object.assign(BG.style,{width:W+'px',height:H+'px',left:(RW-W)/2+'px',top:LY+'px'});
  dust.width=vw*devicePixelRatio;dust.height=vh*devicePixelRatio;place()}
 /* keep each caption clear of its points: try four corners, keep the one with least overlap */
