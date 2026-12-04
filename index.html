@@ -423,37 +423,35 @@ function lay(){vw=innerWidth;vh=innerHeight;seg=vh*(vw<760?1.25:1.5);cam.style.h
  const rw=vw*1.04,rh=vh*1.04;W=Math.max(rw,rh*AR);H=W/AR;
  L.forEach((d,i)=>{const xs=HS.filter(h=>h.s===i).map(h=>h.x);const cx=vw<760?SCN[i].fx:(xs.length?xs.reduce((a,b)=>a+b)/xs.length:.5);let lx=rw/2-cx*W;lx=Math.min(0,Math.max(rw-W,lx));if(W<=rw*1.05)lx=(rw-W)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:(rh-H)/2+'px'})})}
 /* smooth scrolling: eased wheel on desktop, native momentum on touch; always reversible */
-const sY=i=>top0+i*seg+(i?seg*.22:0);
+const sY=i=>top0+i*seg+(i?seg*.1:0);
 let tgt=0,cur=0,run=false,lerp=.085,touching=false,last=0;
 const maxY=()=>document.documentElement.scrollHeight-innerHeight;
 function loop(){cur+=(tgt-cur)*lerp;if(Math.abs(tgt-cur)<.5){cur=tgt;run=false}scrollTo(0,cur);if(run)requestAnimationFrame(loop)}
 function glide(y,l){tgt=cl(y,0,maxY());lerp=l||.085;if(!run){cur=scrollY;run=true;requestAnimationFrame(loop)}}
 addEventListener('wheel',e=>{if(drawerOpen||e.ctrlKey)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(e.target.closest&&e.target.closest('.track,.dbody,.dpanel'))return;e.preventDefault();
- let d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);if(!run)tgt=scrollY;glide(tgt+d*.9,.085);last=performance.now()},{passive:false});
+ let d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);if(!run)tgt=scrollY;glide(tgt+d,.1);last=performance.now()},{passive:false});
 addEventListener('scroll',()=>{if(!run){tgt=cur=scrollY}last=performance.now()},{passive:true});
 addEventListener('touchstart',()=>{touching=true;run=false},{passive:true});
 addEventListener('touchend',()=>{touching=false;last=performance.now()},{passive:true});
 function goScene(i){glide(sY(i),.06)}
-/* gentle settle: if left halfway between two scenes, drift to the nearer one */
-setInterval(()=>{if(run||touching||drawerOpen||performance.now()-last<420)return;const p=(scrollY-top0)/seg;if(p<=0||p>=N-1)return;const i=Math.floor(p),f=p-i;
- if(f>.5&&f<.96){glide(sY(f<.74?i:i+1),.05);last=performance.now()}},200);
+
 /* frame loop: camera, ambient motion, captions, level */
 let P=0,mx=0,my=0,tmx=0,tmy=0,lastLvl='',lastI=-1,T0=performance.now();
 addEventListener('pointermove',e=>{tmx=e.clientX/vw-.5;tmy=e.clientY/vh-.5});
 function frame(now){
- const t=(now-T0)/1000;const target=cl((scrollY-top0)/seg,0,N-1);P+=(target-P)*.12;if(Math.abs(target-P)<.0003)P=target;
+ const t=(now-T0)/1000;const target=cl((scrollY-top0)/seg,0,N-1);P+=(target-P)*.22;if(Math.abs(target-P)<.0003)P=target;
  mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
  const ax=Math.sin(t/7)*8,ay=Math.cos(t/9)*6;
  rig.style.transform='perspective(1400px) translate3d('+(-mx*18+ax)+'px,'+(-my*12+ay)+'px,0) rotateY('+(mx*2.2)+'deg) rotateX('+(-my*1.6)+'deg)';
- const i=Math.min(Math.floor(P),N-1),f=P-i,u=ease(sm(.5,1,f)),breathe=1.03+.012*Math.sin(t/5+i);
+ const i=Math.min(Math.floor(P),N-1),f=P-i,u=sm(.28,1,f),breathe=1.03+.012*Math.sin(t/5+i);
  L.forEach((d,k)=>{let o=0,s=1,org='50% 50%',br=1;const S=SCN[k];
-  if(k===i){s=breathe+.04*f;o=1;if(S.out&&u>0){s*=1+(S.out.s-1)*u;org=S.out.x*100+'% '+S.out.y*100+'%';o=1-sm(.35,1,u);br=1+.25*u}}
-  else if(k===i+1&&u>0){s=(S.inn.s+(1-S.inn.s)*u)*breathe;org=S.inn.x*100+'% '+S.inn.y*100+'%';o=sm(0,.6,u);br=1.3-.3*u}
+  if(k===i){s=breathe+.05*f;o=1;if(S.out&&u>0){s*=1+(S.out.s-1)*.45*u;org=S.out.x*100+'% '+S.out.y*100+'%';o=1-sm(.15,.95,u);br=1+.1*Math.sin(u*Math.PI)}}
+  else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.5;s=(is+(1-is)*u)*breathe;org=S.inn.x*100+'% '+S.inn.y*100+'%';o=sm(0,.75,u);br=1+.1*Math.sin(u*Math.PI)}
   if(o>0){d.classList.add('vis');d.style.opacity=o;d.style.transformOrigin=org;d.style.transform='scale('+s+')';d.style.filter=br>1.01?'brightness('+br+')':'none';d.style.zIndex=k===i?2:1}else d.classList.remove('vis');
-  d.classList.toggle('live',k===i&&f<.5&&!drawerOpen)});
- CAPS.forEach((c,k)=>{let o=0,y=0;if(k===i){o=k===0?1-sm(.2,.5,f):sm(0,.12,f)*(1-sm(.42,.55,f));y=k===0?-f*60:(1-o)*24*(f>.3?-1:1)}else if(k===i+1&&f>.9){o=sm(.9,1,f)*0;}
+  d.classList.toggle('live',k===i&&f<.34&&!drawerOpen)});
+ CAPS.forEach((c,k)=>{let o=0,y=0;if(k===i){o=k===0?1-sm(.15,.4,f):sm(0,.08,f)*(1-sm(.3,.46,f));y=k===0?-f*60:(1-o)*24*(f>.3?-1:1)}else if(k===i+1&&f>.9){o=sm(.9,1,f)*0;}
   c.style.opacity=o;c.style.transform=(k===0&&vw>=760?'translateY(calc(-45% + '+y+'px))':'translateY('+y+'px)');c.classList.toggle('on',o>.5)});
- const ci=f>.75&&i<N-1?i+1:i;
+ const ci=f>.6&&i<N-1?i+1:i;
  if(ci!==lastI){RB.forEach((b,k)=>b.classList.toggle('on',k===ci));const lv=SCN[ci].lvl;if(lv!==lastLvl){const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=lv;b.classList.remove('swap')},260);lastLvl=lv}lastI=ci}
  $('#prog').style.width=P/(N-1)*100+'%';
  $('#hdr').classList.toggle('solid',scrollY>top0+cam.offsetHeight-vh);
