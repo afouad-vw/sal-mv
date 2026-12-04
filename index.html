@@ -186,8 +186,7 @@ header>*{pointer-events:auto}
 .lvl{display:none!important}.rail,#brig .pin{display:none}.cap{left:18px!important;right:18px;top:auto!important;bottom:56px;width:auto;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 14px rgba(5,10,20,.7)}.cap .ex button{background:rgba(15,27,46,.45)}.cap.min{right:auto!important;padding:9px 48px 9px 16px;background:rgba(15,27,46,.5);border:1px solid var(--line);border-radius:30px}.cap h2{font-size:25px}.cap p{font-size:14.5px;margin-top:8px}.ex{margin-top:12px}.ex button{font-size:13.5px;padding:8px 13px;min-height:40px}.lvl{left:18px;right:auto;bottom:16px;text-align:left;display:flex;align-items:baseline;gap:10px}.lvl b{font-size:19px}.lvl small{font-size:12px}.cnt{display:none}#bv .vig{background:linear-gradient(0deg,rgba(10,18,32,.93) 0%,rgba(10,18,32,.6) 42%,rgba(10,18,32,0) 66%)}}
 </style>
 <section class="view off" id="bv" aria-label="New Cairo building experience">
-  <div class="rig" id="brig"></div>
-  <video id="tv" muted playsinline preload="auto" disablepictureinpicture></video>
+  <div class="rig" id="brig"><video id="tv" muted playsinline preload="auto" disablepictureinpicture></video></div>
   <div class="vig"></div>
   <div id="caps"></div>
   <nav class="rail" id="rail" aria-label="Scenes"></nav>
@@ -340,17 +339,20 @@ function place(){CAPS.forEach((c,k)=>{c.style.left=c.style.top='';if(mob())retur
  c.style.left=best.left+'px';c.style.top=best.top+'px'})}
 /* camera: one gesture = one full, slow scene; never skips, never stops halfway */
 let Q=0,anim=null,busy=false,acc=0,quiet=null;
-function animateTo(to){if(clipOn&&clipStop)clipStop();to=cl(to,0,N-1);if(to===Q&&!anim)return;const from=Q,d=Math.abs(to-from),dur=Math.min(2000+(d-1)*600,4200),t0=performance.now();
+function animateTo(to){if(clipOn&&clipStop)clipStop();if(holdK>=0){holdK=-1;tv.classList.remove('on')}to=cl(to,0,N-1);if(to===Q&&!anim)return;const from=Q,d=Math.abs(to-from),dur=Math.min(2000+(d-1)*600,4200),t0=performance.now();
  if(anim)cancelAnimationFrame(anim);const tick=n=>{const t=Math.min(1,(n-t0)/dur);Q=from+(to-from)*easeS(t);if(t<1)anim=requestAnimationFrame(tick);else{Q=to;anim=null}};anim=requestAnimationFrame(tick)}
 function step(dir){const b=Math.round(Q);if((dir<0&&b<=0)||(dir>0&&b>=N-1))return;const to=b+dir;if(CLIP[Math.min(b,to)])playClip(b,to);else animateTo(to)}
 /* drone clips between scenes: forward file going down, reversed file going up */
 const CLIP={0:'k1_k2',1:'k2_k3'},FLY={'Concierge':'k3_concierge'},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
-Object.values(CLIP).concat(Object.values(FLY)).forEach(n=>['','_r'].forEach(s=>{const u='vid/'+n+s+'.mp4';fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})}));
-function playClip(from,to){const fwd=to>from,u='vid/'+CLIP[Math.min(from,to)]+(fwd?'':'_r')+'.mp4';let done=false,started=false;
- const box=p=>{const l=LX[from]+(LX[to]-LX[from])*p;Object.assign(tv.style,{left:l+'px',top:TL[from]+'px',width:WL[from]+'px',height:HL[from]+'px'})};box(0);
+const PEND={};function want(n){['','_r'].forEach(s=>{const u='vid/'+n+s+'.mp4';if(BLOB[u]||PEND[u])return;PEND[u]=1;fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})})}
+function near(c){[c-1,c].forEach(k=>{if(CLIP[k])want(CLIP[k])});HS.forEach(h=>{if(h.s===c&&FLY[h.l])want(FLY[h.l])})}
+let holdK=-1;function tvBox(s,l){Object.assign(tv.style,{left:(l==null?LX[s]:l)+'px',top:TL[s]+'px',width:WL[s]+'px',height:HL[s]+'px'})}
+const ramp=p=>.55+.7*Math.min(sm(0,.14,p),1-sm(.86,1,p));
+function playClip(from,to){const fwd=to>from,u='vid/'+CLIP[Math.min(from,to)]+(fwd?'':'_r')+'.mp4';let done=false,started=false;holdK=-1;
+ const box=p=>tvBox(from,LX[from]+(LX[to]-LX[from])*p);box(0);
  const fallback=()=>{if(done)return;done=true;clipOn=false;tv.classList.remove('on');anim=null;animateTo(to)};
  anim=-1;clipOn=true;clipStop=()=>{done=true;clipOn=false;tv.pause();tv.classList.remove('on');anim=null};tv.src=BLOB[u]||u;tv.playbackRate=1.25;
- const tk=()=>{if(done)return;const d=tv.duration||8,p=cl(tv.currentTime/d,0,1);if(started){Q=from+(to-from)*p;box(p)}if(tv.ended||p>=.999){done=true;Q=to;box(1);clipOn=false;setTimeout(()=>tv.classList.remove('on'),60);anim=null;return}requestAnimationFrame(tk)};
+ const tk=()=>{if(done)return;const d=tv.duration||8,p=cl(tv.currentTime/d,0,1);if(started){Q=from+(to-from)*p;box(p);tv.playbackRate=1.25*ramp(p)}if(tv.ended||p>=.999){done=true;Q=to;box(1);clipOn=false;holdK=to;anim=null;return}requestAnimationFrame(tk)};
  tv.onplaying=()=>{if(!started){started=true;tv.classList.add('on')}};tv.onerror=fallback;
  const pr=tv.play();if(pr&&pr.catch)pr.catch(fallback);setTimeout(()=>{if(!started)fallback()},4000);requestAnimationFrame(tk)}
 addEventListener('wheel',e=>{if(mode!=='bld'||popOpen||e.ctrlKey)return;e.preventDefault();const dir=Math.sign(e.deltaY);if(!dir)return;clearTimeout(quiet);quiet=setTimeout(()=>{busy=false;acc=0},180);if(busy||anim)return;acc+=e.deltaY;if(Math.abs(acc)>18){busy=true;acc=0;step(dir)}},{passive:false});
@@ -371,13 +373,13 @@ function openP(i){if(!popOpen&&mode==='bld'&&FLY[HS[i].l]&&!anim){flyTo(i);retur
 function showP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i,mob()?'300%':'250%');
  $('#pS').textContent=h.st;$('#pT').textContent=h.t;$('#pP').textContent=h.p;$('#pL').innerHTML=h.li.map(x=>'<li>'+x+'</li>').join('');$('#pB').innerHTML='<span>Delivered by</span>'+h.by.map(x=>'<b>'+x+'</b>').join('');
  $('#ppan').scrollTop=0;if(!popOpen){pop.classList.add('open');popOpen=true;setTimeout(()=>$('#pX').focus(),60)}}
-function closeP(){pop.classList.remove('open');popOpen=false;if(flown){const f=flown;flown=null;runClip('vid/'+f.n+'_r.mp4',f.s,()=>{$('#bv').classList.remove('flying');tv.classList.remove('on');anim=null})}}
+function closeP(){pop.classList.remove('open');popOpen=false;if(flown){const f=flown;flown=null;runClip('vid/'+f.n+'_r.mp4',f.s,ok=>{$('#bv').classList.remove('flying');if(ok)holdK=f.s;else tv.classList.remove('on');anim=null})}}
 /* fly-in to a feature: play the clip, open the card on its last frame; closing flies back */
 let flown=null;
-function runClip(u,s,end){anim=-1;clipOn=false;let ok=false,fin=false;Object.assign(tv.style,{left:LX[s]+'px',top:TL[s]+'px',width:WL[s]+'px',height:HL[s]+'px'});
- tv.src=BLOB[u]||u;tv.playbackRate=1.25;tv.onplaying=()=>{if(!ok){ok=true;tv.classList.add('on')}};
+function runClip(u,s,end){anim=-1;clipOn=false;let ok=false,fin=false;tvBox(s);
+ tv.src=BLOB[u]||u;tv.playbackRate=.7;const rr=()=>{if(fin)return;const d=tv.duration||8;tv.playbackRate=1.25*ramp(cl(tv.currentTime/d,0,1));requestAnimationFrame(rr)};requestAnimationFrame(rr);tv.onplaying=()=>{if(!ok){ok=true;tv.classList.add('on')}};
  const f=()=>{if(fin)return;fin=true;end(ok)};tv.onended=f;tv.onerror=f;const pr=tv.play();if(pr&&pr.catch)pr.catch(f);setTimeout(()=>{if(!ok)f()},4000)}
-function flyTo(i){const n=FLY[HS[i].l],s=HS[i].s;$('#bv').classList.add('flying');
+function flyTo(i){const n=FLY[HS[i].l],s=HS[i].s;holdK=-1;$('#bv').classList.add('flying');
  runClip('vid/'+n+'.mp4',s,ok=>{if(!ok){$('#bv').classList.remove('flying');tv.classList.remove('on');anim=null;showP(i);return}flown={n,s};showP(i)})}
 $('#pX').onclick=closeP;$('#pbg').onclick=closeP;$('#pPrev').onclick=()=>openP((pc-1+HS.length)%HS.length);$('#pNext').onclick=()=>openP((pc+1)%HS.length);
 /* frame loop */
@@ -397,14 +399,14 @@ function frame(now){const t=(now-T0)/1000;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
    const kb=1,px=0,py=0;
    if(k===i){o=u>.97?0:1;if(S.out&&u>0){zt=1+(S.out.s-1)*.5*u;fx=S.out.x;fy=S.out.y;br=1+.06*Math.sin(u*Math.PI)}}
    else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.55;o=sm(0,.7,u);z=2;zt=is+(1-is)*u;fx=S.inn.x;fy=S.inn.y;br=1+.06*Math.sin(u*Math.PI)}
-   BB[k].style.opacity=o;if(o>0&&!clipOn){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
+   d.firstChild.style.opacity=k===holdK?0:1;BB[k].style.opacity=o;if(o>0&&!clipOn){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=k===holdK?4:z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
    d.classList.toggle('live',!anim&&Math.abs(Q-k)<.001&&!popOpen&&mode==='bld')});
   CAPS.forEach((c,k)=>{const dd=Q-k,o=1-sm(.03,.32,Math.abs(dd));c.style.opacity=o;c.style.transform='translateY('+(-dd*46)+'px)';c.classList.toggle('on',o>.6&&mode==='bld')});
-  const ci=Math.round(Q);if(ci!==lastI){$('#secT').textContent=String(ci+1).padStart(2,'0')+' · '+NL(ci);SB.forEach((b,k)=>b.classList.toggle('on',k===ci));RB.forEach((b,k)=>b.classList.toggle('on',k===ci));const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=SCN[ci].lvl;b.classList.remove('swap')},260);lastI=ci;$('#cnt').textContent=(ci+1)+' / '+N;$('#cueT').style.opacity=$('#cueI').style.opacity=ci<N-1?1:0}
+  const ci=Math.round(Q);if(ci!==lastI){near(ci);$('#secT').textContent=String(ci+1).padStart(2,'0')+' · '+NL(ci);SB.forEach((b,k)=>b.classList.toggle('on',k===ci));RB.forEach((b,k)=>b.classList.toggle('on',k===ci));const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=SCN[ci].lvl;b.classList.remove('swap')},260);lastI=ci;$('#cnt').textContent=(ci+1)+' / '+N;$('#cueT').style.opacity=$('#cueI').style.opacity=ci<N-1?1:0}
   $('#prog').style.width=Q/(N-1)*100+'%'}
  requestAnimationFrame(frame)}
 if(matchMedia('(hover:none)').matches)$('#cueT').textContent='Swipe';
-addEventListener('resize',()=>{layWorld();layB();if(sel>=0)showCard(sel,true)});layWorld();layB();requestAnimationFrame(frame);
+addEventListener('resize',()=>{layWorld();layB();if(holdK>=0)tvBox(holdK);if(sel>=0)showCard(sel,true)});layWorld();layB();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.ready.then(place);
 try{if(location.hash)history.replaceState(null,'',location.pathname)}catch(e){}
 }
