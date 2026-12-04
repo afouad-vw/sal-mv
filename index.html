@@ -59,6 +59,8 @@ header>*{pointer-events:auto}
 .layer.vis{visibility:visible}
 .layer>img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .bb{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(36px) brightness(.55) saturate(1.1);opacity:0;transition:opacity .3s}
+#tv{position:absolute;z-index:3;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s;background:transparent}
+#tv.on{opacity:1}
 .motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,rgba(10,18,32,0) 50%,rgba(10,18,32,.42) 100%),linear-gradient(0deg,rgba(10,18,32,.55),rgba(10,18,32,0) 30%)}
 /* pins */
@@ -184,6 +186,7 @@ header>*{pointer-events:auto}
 </style>
 <section class="view off" id="bv" aria-label="New Cairo building experience">
   <div class="rig" id="brig"></div>
+  <video id="tv" muted playsinline preload="auto" disablepictureinpicture></video>
   <div class="vig"></div>
   <div id="caps"></div>
   <nav class="rail" id="rail" aria-label="Scenes"></nav>
@@ -336,9 +339,19 @@ function place(){CAPS.forEach((c,k)=>{c.style.left=c.style.top='';if(mob())retur
  c.style.left=best.left+'px';c.style.top=best.top+'px'})}
 /* camera: one gesture = one full, slow scene; never skips, never stops halfway */
 let Q=0,anim=null,busy=false,acc=0,quiet=null;
-function animateTo(to){to=cl(to,0,N-1);if(to===Q&&!anim)return;const from=Q,d=Math.abs(to-from),dur=Math.min(2000+(d-1)*600,4200),t0=performance.now();
+function animateTo(to){if(clipOn&&clipStop)clipStop();to=cl(to,0,N-1);if(to===Q&&!anim)return;const from=Q,d=Math.abs(to-from),dur=Math.min(2000+(d-1)*600,4200),t0=performance.now();
  if(anim)cancelAnimationFrame(anim);const tick=n=>{const t=Math.min(1,(n-t0)/dur);Q=from+(to-from)*easeS(t);if(t<1)anim=requestAnimationFrame(tick);else{Q=to;anim=null}};anim=requestAnimationFrame(tick)}
-function step(dir){const b=Math.round(Q);if((dir<0&&b<=0)||(dir>0&&b>=N-1))return;animateTo(b+dir)}
+function step(dir){const b=Math.round(Q);if((dir<0&&b<=0)||(dir>0&&b>=N-1))return;const to=b+dir;if(CLIP[Math.min(b,to)])playClip(b,to);else animateTo(to)}
+/* drone clips between scenes: forward file going down, reversed file going up */
+const CLIP={0:'k1_k2',1:'k2_k3'},BLOB={},tv=$('#tv');let clipOn=false,clipStop=null;
+Object.keys(CLIP).forEach(k=>['','_r'].forEach(s=>{const u='vid/'+CLIP[k]+s+'.mp4';fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[u]=URL.createObjectURL(b)}).catch(()=>{})}));
+function playClip(from,to){const fwd=to>from,u='vid/'+CLIP[Math.min(from,to)]+(fwd?'':'_r')+'.mp4';let done=false,started=false;
+ const box=p=>{const l=LX[from]+(LX[to]-LX[from])*p;Object.assign(tv.style,{left:l+'px',top:TL[from]+'px',width:WL[from]+'px',height:HL[from]+'px'})};box(0);
+ const fallback=()=>{if(done)return;done=true;clipOn=false;tv.classList.remove('on');anim=null;animateTo(to)};
+ anim=-1;clipOn=true;clipStop=()=>{done=true;clipOn=false;tv.pause();tv.classList.remove('on');anim=null};tv.src=BLOB[u]||u;tv.playbackRate=1.25;
+ const tk=()=>{if(done)return;const d=tv.duration||8,p=cl(tv.currentTime/d,0,1);if(started){Q=from+(to-from)*p;box(p)}if(tv.ended||p>=.999){done=true;Q=to;box(1);clipOn=false;setTimeout(()=>tv.classList.remove('on'),60);anim=null;return}requestAnimationFrame(tk)};
+ tv.onplaying=()=>{if(!started){started=true;tv.classList.add('on')}};tv.onerror=fallback;
+ const pr=tv.play();if(pr&&pr.catch)pr.catch(fallback);setTimeout(()=>{if(!started)fallback()},4000);requestAnimationFrame(tk)}
 addEventListener('wheel',e=>{if(mode!=='bld'||popOpen||e.ctrlKey)return;e.preventDefault();const dir=Math.sign(e.deltaY);if(!dir)return;clearTimeout(quiet);quiet=setTimeout(()=>{busy=false;acc=0},180);if(busy||anim)return;acc+=e.deltaY;if(Math.abs(acc)>18){busy=true;acc=0;step(dir)}},{passive:false});
 let ty=null;addEventListener('touchstart',e=>{if(mode==='bld'&&!popOpen)ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchmove',e=>{if(mode==='bld'&&!popOpen&&!e.target.closest('.ppan'))e.preventDefault()},{passive:false});
@@ -375,7 +388,7 @@ function frame(now){const t=(now-T0)/1000;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
    const kb=1,px=0,py=0;
    if(k===i){o=u>.97?0:1;if(S.out&&u>0){zt=1+(S.out.s-1)*.5*u;fx=S.out.x;fy=S.out.y;br=1+.06*Math.sin(u*Math.PI)}}
    else if(k===i+1&&u>0){const is=1+(S.inn.s-1)*.55;o=sm(0,.7,u);z=2;zt=is+(1-is)*u;fx=S.inn.x;fy=S.inn.y;br=1+.06*Math.sin(u*Math.PI)}
-   BB[k].style.opacity=o;if(o>0){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
+   BB[k].style.opacity=o;if(o>0&&!clipOn){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+px+'%,'+py+'%) translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px) scale('+kb+')';d.style.filter=br>1.005?'brightness('+br+')':'none'}else d.classList.remove('vis');
    d.classList.toggle('live',!anim&&Math.abs(Q-k)<.001&&!popOpen&&mode==='bld')});
   CAPS.forEach((c,k)=>{const dd=Q-k,o=1-sm(.03,.32,Math.abs(dd));c.style.opacity=o;c.style.transform='translateY('+(-dd*46)+'px)';c.classList.toggle('on',o>.6&&mode==='bld')});
   const ci=Math.round(Q);if(ci!==lastI){$('#secT').textContent=String(ci+1).padStart(2,'0')+' · '+NL(ci);SB.forEach((b,k)=>b.classList.toggle('on',k===ci));RB.forEach((b,k)=>b.classList.toggle('on',k===ci));const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=SCN[ci].lvl;b.classList.remove('swap')},260);lastI=ci;$('#cnt').textContent=(ci+1)+' / '+N;$('#cueT').style.opacity=$('#cueI').style.opacity=ci<N-1?1:0}
