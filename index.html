@@ -268,8 +268,7 @@ const HS=[
  {s:6,x:.36,y:.62,l:'In-apartment dining',st:'Housekeeping & dining',t:'Dinner, served at home',p:'A SAL server sets the table and serves the meal you ordered, or scheduled for tonight.',li:['Order now or schedule for later','Table set and served','Family meals and special occasions'],by:['SAL','TCS']},
  {s:6,x:.88,y:.6,l:'Housekeeping',st:'Housekeeping & dining',t:'Housekeeping on your routine',p:'Daily, twice weekly or weekly, booked and changed in the app.',li:['Fresh linen and a made bed','Laundry collected from the door','Plans you can change any time'],by:['SAL']},
  {s:7,x:.47,y:.77,l:'Welcome back',st:'Leaving & returning',t:'Welcome back, as you like it',p:'Your host meets you at the door, the fridge is stocked, and the home is set the way you left it.',li:['Host welcome on return','Home ready from your profile','Credits that carry to any SAL stay'],by:['SAL','Roux']},
- {s:7,x:.73,y:.4,l:'Away mode',st:'Leaving & returning',t:'Away mode',p:'While you travel, services pause, the home is checked and the plants are cared for.',li:['Services paused, nothing wasted','Home checked while you’re away','Owner rental programme on request'],by:['SAL']},
- {s:8,x:.78,y:.3,l:'The community',st:'New Cairo · Finale',t:'A community around the building',p:'Golf, lagoons, parks and the clubhouse: Mountain View’s community is part of every stay.',li:['Golf course and lagoon walks','Clubhouse, pools and events','Parks, sports and the kids’ club'],by:['Mountain View','SAL']}];
+ {s:7,x:.73,y:.4,l:'Away mode',st:'Leaving & returning',t:'Away mode',p:'While you travel, services pause, the home is checked and the plants are cared for.',li:['Services paused, nothing wasted','Home checked while you’re away','Owner rental programme on request'],by:['SAL']}];
 /* ---------- loader ---------- */
 const PRE=['img/world.jpg'].concat(SCN.map(s=>'img/'+s.img+'.jpg'));let got=0;
 PRE.forEach(u=>{const i=new Image();i.onload=i.onerror=()=>{got++;$('#lbar').style.transform='scaleX('+got/PRE.length+')';$('#lnum').textContent=got<PRE.length?'Preparing SAL Living · '+Math.round(got/PRE.length*100)+'%':'Welcome';if(got===PRE.length)setTimeout(()=>{$('#load').classList.add('done');place()},400)};i.src=u});
@@ -313,9 +312,10 @@ $('#dock').addEventListener('click',stopTour,true);
 const brig=$('#brig'),N=SCN.length;const NL=i=>i===0?'The building':SCN[i].st.replace('New Cairo · ','');
 const BB=SCN.map(s=>{const d=document.createElement('div');d.className='bb';d.style.backgroundImage='url(img/'+s.img+'.jpg)';$('#bv').insertBefore(d,brig);return d});
 const L=SCN.map((s,i)=>{const d=document.createElement('div');d.className='layer';d.innerHTML='<img src="img/'+s.img+'.jpg" alt="'+s.lvl+'" decoding="async">';brig.appendChild(d);return d});
-const bg=k=>'background-image:url(img/'+SCN[HS[k].s].img+'.jpg)';
+const SUBS={'Concierge':'nc_k3_concierge','Community FoodBox':'nc_k3_foodbox','Café & deli':'nc_k3_cafe','Wellness centre':'nc_k4_wellness','Co-working':'nc_k4_cowork','Chef-made dining':'nc_k5_chef','Housekeeping':'nc_k7_housekeeping'};HS.forEach(h=>h.sub=SUBS[h.l]);
+const bg=(k,z)=>{const h=HS[k];return h.sub?'background-image:url(img/'+h.sub+'.jpg);background-size:cover;background-position:center':'background-image:url(img/'+SCN[h.s].img+'.jpg);background-size:'+z+';background-position:'+(h.x*100)+'% '+(h.y*100)+'%'};
 HS.forEach((h,i)=>{const e=document.createElement('div');e.className='pin'+(h.x>.66?' left':'');e.style.left=h.x*100+'%';e.style.top=h.y*100+'%';
- e.innerHTML='<div class="pv"><i style="'+bg(i)+';background-size:320%;background-position:'+(h.x*100)+'% '+(h.y*100)+'%"></i><div><b>'+h.t+'</b><span>Select to explore</span></div></div><button class="pb" aria-label="'+h.l+'"><span class="dot"></span><span class="lab">'+h.l+'</span></button>';
+ e.innerHTML='<div class="pv"><i style="'+bg(i,'320%')+'"></i><div><b>'+h.t+'</b><span>Select to explore</span></div></div><button class="pb" aria-label="'+h.l+'"><span class="dot"></span><span class="lab">'+h.l+'</span></button>';
  e.querySelector('.pb').onclick=()=>openP(i);L[h.s].appendChild(e)});
 $('#caps').innerHTML=SCN.map((s,i)=>'<div class="cap"><button class="tg ctg" aria-label="Collapse or expand">–</button><div class="ct">'+NL(i)+'</div><div class="kick">'+s.st+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p><div class="ex">'+(s.end?'<button class="solid" data-act="world">← SAL Living world</button><button data-act="top">Fly again</button>':'')+HS.map((h,k)=>h.s===i?'<button data-h="'+k+'">'+h.l+'</button>':'').join('')+'</div></div>').join('');
 const CAPS=[...document.querySelectorAll('.cap')];let capMin=false;
@@ -353,7 +353,7 @@ function leave(){if(popOpen)closeP();mode='world';$('#bv').classList.add('off');
 $('#back').onclick=leave;$('#home').onclick=()=>{if(mode==='bld')leave()};
 /* pop-up */
 let popOpen=false,pc=0;const pop=$('#pop');
-function openP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i)+';background-size:'+(mob()?'300%':'250%')+';background-position:'+(h.x*100)+'% '+(h.y*100)+'%';
+function openP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i,mob()?'300%':'250%');
  $('#pS').textContent=h.st;$('#pT').textContent=h.t;$('#pP').textContent=h.p;$('#pL').innerHTML=h.li.map(x=>'<li>'+x+'</li>').join('');$('#pB').innerHTML='<span>Delivered by</span>'+h.by.map(x=>'<b>'+x+'</b>').join('');
  $('#ppan').scrollTop=0;if(!popOpen){pop.classList.add('open');popOpen=true;setTimeout(()=>$('#pX').focus(),60)}}
 function closeP(){pop.classList.remove('open');popOpen=false}
