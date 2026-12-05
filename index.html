@@ -241,7 +241,7 @@ const PLACES=[
  {id:'sz',n:'Sheikh Zayed',x:.83,y:.62,st:'Building 2 · In design',img:null,p:'Modern Mountain View lines: stone, glass balconies and rooftop terraces.',li:['The same SAL experience, floor by floor','Rooftop terrace for residents','Corporate and long stays']},
  {id:'ncst',n:'North Coast',x:.19,y:.66,st:'Building 3 · Summer launch',img:null,p:'Whitewashed Mediterranean living by the sea, at resort pace.',li:['Summer and weekly stays','Beach club and pool bar','Season close-up and reopening']},
  {id:'club',n:'Community',x:.71,y:.33,st:'The clubhouse & compound',img:null,p:'The facilities around the buildings: clubhouse, lagoon pools, parks, sports and events.',li:['Clubhouse and lagoon pools','Family events and weekend markets','Sports, parks and kids’ club']},
- {id:'dig',n:'Digital',x:.5,y:.47,st:'The SAL platform',img:null,p:'One app and an AI concierge that run every stay, in English and Arabic.',li:['AI concierge, chat and voice','Mobile key, services and dining','Owner and developer dashboards']}];
+ {id:'dig',n:'Digital',x:.5,y:.47,st:'The SAL platform · Try it',img:'img/dig_web.jpg',live:1,p:'One app and an AI concierge that run every stay, in English and Arabic.',li:['AI concierge, chat and voice','Mobile key, services, dining and SOS','Admin console with analytics']}];
 const SCN=[
  {img:'k1',lvl:'The building',st:'New Cairo · Mountain View',t:'A Mountain View address, run like a boutique hotel.',p:'Classic Mountain View architecture outside; SAL’s hospitality on every floor inside.',fx:.5,out:{x:.5,y:.7,s:2.1}},
  {img:'k2',lvl:'Arrival',st:'Arrival',t:'A host at the door, and a door that knows you.',p:'Face recognition or a mobile key opens the building, with a SAL host and 24/7 security at every arrival.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.5,y:.62,s:2}},
@@ -304,13 +304,13 @@ const wl=$('#wl'),wrig=$('#wrig'),card=$('#card');let mode='world',WW,WH,WX=0,WY
 PLACES.forEach((p,i)=>{const e=document.createElement('div');e.className='pin'+(p.x>.66?' left':'')+(p.ready?'':' soon');e.style.left=p.x*100+'%';e.style.top=p.y*100+'%';
  e.innerHTML='<button class="pb" aria-label="'+p.n+'"><span class="dot"></span><span class="lab">'+p.n+'</span></button>';
  const b=e.querySelector('.pb');b.onpointerenter=()=>{if(!mob()){hover=i;showCard(i)}};b.onpointerleave=()=>{if(!mob()){hover=-1;setTimeout(()=>{if(hover<0&&!cardHover)hideCard()},180)}};
- b.onclick=()=>{if(p.ready&&!mob())enter();else{sel=i;showCard(i,true)}};p.el=e;wl.appendChild(e)});
+ b.onclick=()=>{if(p.ready&&!mob())enter();else if(p.live&&!mob())openDX();else{sel=i;showCard(i,true)}};p.el=e;wl.appendChild(e)});
 $('#dock').innerHTML=PLACES.map((p,i)=>'<button data-i="'+i+'" class="'+(p.ready?'':'soon')+'"><i></i>'+p.n+'</button>').join('');
 const DB=[...document.querySelectorAll('#dock button')];DB.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel=i;showCard(i,true)});
 let cardHover=false;card.onpointerenter=()=>cardHover=true;card.onpointerleave=()=>{cardHover=false;if(hover<0&&sel<0)hideCard()};
 function showCard(i,pin){const p=PLACES[i];
- card.innerHTML='<div class="tgs"><button class="tg" aria-label="Collapse or expand">–</button><button class="cx" aria-label="Close">×</button></div><div class="cimg" style="background-image:url('+(p.img||'img/world.jpg')+');'+(p.img?'':'background-size:'+(mob()?'520%':'420%')+';background-position:'+(p.x*100)+'% '+(p.y*100)+'%')+'"><span class="'+(p.ready?'':'soon')+'">'+p.st+'</span></div><div class="cb"><h3>'+p.n+'</h3><p>'+p.p+'</p><ul>'+p.li.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(p.ready?'<button class="cta" id="go">Enter the building →</button>':'<button class="cta" disabled>Experience in production</button>')+'</div>';
- const g=$('#go');if(g)g.onclick=enter;card.querySelector('.cx').onclick=()=>{sel=-1;hideCard()};card.querySelector('.tg').onclick=e=>{const m=card.classList.toggle('min');e.currentTarget.textContent=m?'+':'–'};PLACES.forEach(q=>q.el.classList.remove('pop'));
+ card.innerHTML='<div class="tgs"><button class="tg" aria-label="Collapse or expand">–</button><button class="cx" aria-label="Close">×</button></div><div class="cimg" style="background-image:url('+(p.img||'img/world.jpg')+');'+(p.img?'':'background-size:'+(mob()?'520%':'420%')+';background-position:'+(p.x*100)+'% '+(p.y*100)+'%')+'"><span class="'+(p.ready?'':'soon')+'">'+p.st+'</span></div><div class="cb"><h3>'+p.n+'</h3><p>'+p.p+'</p><ul>'+p.li.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(p.ready?'<button class="cta" id="go">Enter the building →</button>':p.live?'<button class="cta" id="go2">Explore the platform →</button>':'<button class="cta" disabled>Experience in production</button>')+'</div>';
+ const g=$('#go');if(g)g.onclick=enter;const g2=$('#go2');if(g2)g2.onclick=()=>openDX();card.querySelector('.cx').onclick=()=>{sel=-1;hideCard()};card.querySelector('.tg').onclick=e=>{const m=card.classList.toggle('min');e.currentTarget.textContent=m?'+':'–'};PLACES.forEach(q=>q.el.classList.remove('pop'));
  PLACES.forEach((q,k)=>q.el.classList.toggle('on',k===i));DB.forEach((b,k)=>b.classList.toggle('on',k===i));
  if(mob()){panTo(focusPan(p.x),1100);dockTo(i)}else{const r=p.el.getBoundingClientRect(),cw=card.offsetWidth||360,ch=card.offsetHeight||430;let x=p.x>.55?r.left-cw-40:r.left+40,y=cl(r.top-ch/2,80,innerHeight-ch-90);x=cl(x,16,innerWidth-cw-16);card.style.left=x+'px';card.style.top=y+'px'}
  card.classList.add('show')}
@@ -429,5 +429,35 @@ if(document.fonts)document.fonts.ready.then(place);
 try{if(location.hash)history.replaceState(null,'',location.pathname)}catch(e){}
 }
 </script>
+
+<style>
+#dx{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 20%,#1b2c48,#0b1424 70%);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;color:var(--cream)}
+#dx.on{opacity:1;visibility:visible}
+#dx .dxw{max-width:1240px;margin:0 auto;padding:clamp(70px,9vh,110px) clamp(18px,4vw,48px) 80px}
+#dx .x{position:fixed;top:18px;right:20px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(15,27,46,.6);color:var(--cream);font-size:22px;cursor:pointer;z-index:2}
+#dx .kick{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze2)}
+#dx h2{font-family:Marcellus,serif;font-weight:400;font-size:clamp(32px,4.4vw,56px);line-height:1.08;margin:10px 0 12px}
+#dx .lead{max-width:640px;color:var(--mute);font-size:16px;line-height:1.6;margin:0 0 40px}
+.dxp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:34px 0;border-top:1px solid var(--line)}
+.dxp.r{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.dxp.r .dev{order:2}
+.dev{position:relative;padding-bottom:18px}
+.lap{border-radius:14px;padding:8px 8px 0;background:linear-gradient(#2a3242,#141a24);box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 1px #3a4253}
+.lap img{display:block;width:100%;border-radius:8px 8px 0 0}
+.lap::after{content:"";display:block;height:14px;margin:0 -30px;border-radius:0 0 14px 14px;background:linear-gradient(#3a4253,#1b212c)}
+.ph{position:absolute;right:-4%;bottom:-2%;width:23%;border-radius:22px;padding:5px;background:linear-gradient(145deg,#2a3142,#0a0d14 40%);box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px #3a4253}
+.ph img{display:block;width:100%;border-radius:17px}
+.dxt h3{font-family:Marcellus,serif;font-weight:400;font-size:clamp(24px,2.6vw,34px);margin:6px 0 10px}
+.dxt p{color:var(--mute);line-height:1.6;margin:0 0 16px}
+.dxt ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}
+.dxt li{display:flex;gap:10px;font-size:14.5px;line-height:1.45}.dxt li::before{content:"";width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--bronze2);flex:none}
+.dxt .open{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:30px;background:linear-gradient(120deg,#c19a62,#e6c793 55%,#f8eedd);color:#1a1205;font-weight:600;text-decoration:none;font-size:15px;transition:transform .2s}
+.dxt .open:hover{transform:translateY(-2px)}
+.dxt .note{display:block;margin-top:12px;font-size:12.5px;color:#8a93a3}
+@media(max-width:860px){.dxp,.dxp.r{grid-template-columns:1fr}.dxp.r .dev{order:0}.ph{width:28%}}
+</style>
+<section id="dx" aria-label="SAL digital experience"><button class="x" id="dxx" aria-label="Close">×</button><div class="dxw"><div class="kick">SAL Living · Digital experience</div><h2>One platform runs<br>every SAL home.</h2><p class="lead">A resident app with Sal, an AI concierge at its centre, and a console that runs the buildings behind it: people, services, money and safety. Both are working prototypes you can try.</p>
+<div class="dxp"><div class="dev"><div class="lap"><img src="img/dig_web.jpg" alt="SAL resident app on desktop" loading="lazy"></div><div class="ph"><img src="img/dig_mob.jpg" alt="SAL resident app on mobile" loading="lazy"></div></div><div class="dxt"><div class="kick">For residents · web & mobile</div><h3>The resident app</h3><p>Everything about living at SAL orbits Sal, the AI concierge, shown as the building made of light. Talk, type or tap.</p><ul><li>Onboarding with ID scan, face check and lease e-signature</li><li>Sal, the AI concierge, in English and Arabic, by voice or chat</li><li>Explore & book homes: short stays, rentals and purchase</li><li>Housekeeping, laundry, maintenance and Cloud Kitchen dining</li><li>Calendar & bookings, mobile key, smart home and SOS</li></ul><a class="open" href="https://claude.ai/artifact/4hRNm9dKtV82uwmh7Ldm2i" target="_blank" rel="noopener">Open the resident app ↗</a><span class="note">Prototype with sample data · best on desktop or phone</span></div></div>
+<div class="dxp r"><div class="dev"><div class="lap"><img src="img/dig_admin.jpg" alt="SAL admin console" loading="lazy"></div></div><div class="dxt"><div class="kick">For the SAL team</div><h3>The admin console</h3><p>One console for the duty manager, front desk, finance and security, with Atlas, the operations AI, beside every screen.</p><ul><li>Residents, segments and in-app, WhatsApp and email campaigns</li><li>Requests, bookings, kitchen, access and keys</li><li>Emergencies with live resident check-in</li><li>Payments, listings and Sal’s permissions and knowledge</li><li>Analytics: revenue, residents, operations, facilities and AI</li></ul><a class="open" href="https://claude.ai/artifact/VG4vXqBx8LaQh6aWri8GCc" target="_blank" rel="noopener">Open the admin console ↗</a><span class="note">Prototype with sample data · desktop recommended</span></div></div></div></section>
+<script>{const dx=document.getElementById("dx");window.openDX=()=>{dx.classList.add("on");dx.scrollTop=0};document.getElementById("dxx").onclick=()=>dx.classList.remove("on");addEventListener("keydown",e=>{if(e.key==="Escape")dx.classList.remove("on")})}</script>
 </body>
 </html>
