@@ -393,6 +393,16 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
  .k3{height:280px}
  .ag{grid-template-columns:56px 4px 1fr}.ag>:last-child{grid-column:3}
 }
+
+/* mobile scroll hardening (iOS / in-frame) */
+.obw{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sb{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.tabs{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+@media(max-width:640px){
+ .sheet{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(180deg,rgba(15,27,46,.97),rgba(10,18,32,.98))!important;height:calc(100dvh - 44px)}
+ .sheet::before{display:none}
+ .pane{animation:none}
+}
 </style>
 </head>
 <body>
