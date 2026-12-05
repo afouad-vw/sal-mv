@@ -197,12 +197,12 @@ header>*{pointer-events:auto}
 #secB i{font-style:normal;color:var(--bronze2);transition:transform .3s}.secw.open #secB i{transform:rotate(180deg)}
 .secl{display:none;margin-top:6px;border-radius:16px;overflow:hidden;background:rgba(15,27,46,.88);border:1px solid var(--line)}.secw.open .secl{display:block}
 .secl button{display:flex;gap:10px;width:100%;text-align:left;padding:8px 14px;min-height:38px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}.secl button b{font-weight:400;color:var(--bronze2);width:22px}.secl button.on{background:rgba(193,154,98,.22)}
-@media(max-width:760px){.secw{top:66px;left:14px;transform:none;width:min(230px,calc(100vw - 28px))}.lvl{display:none!important}.rail,#brig .pin{display:none}.cap{left:18px!important;right:18px;top:auto!important;bottom:56px;width:auto;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 14px rgba(5,10,20,.7)}.cap .ex button{background:rgba(15,27,46,.45)}.cap.min{right:auto!important;padding:9px 48px 9px 16px;background:rgba(15,27,46,.5);border:1px solid var(--line);border-radius:30px}.cap h2{font-size:25px}.cap p{font-size:14.5px;margin-top:8px}.ex{margin-top:12px}.ex button{font-size:13.5px;padding:8px 13px;min-height:40px}.lvl{left:18px;right:auto;bottom:16px;text-align:left;display:flex;align-items:baseline;gap:10px}.lvl b{font-size:19px}.lvl small{font-size:12px}.cnt{display:none}#bv .vig{background:linear-gradient(0deg,rgba(10,18,32,.93) 0%,rgba(10,18,32,.6) 42%,rgba(10,18,32,0) 66%)}#bv.capmin .vig{background:linear-gradient(0deg,rgba(10,18,32,.5) 0%,rgba(10,18,32,0) 20%)}}
+@media(max-width:760px){.secw{top:66px;left:14px;transform:none;width:min(230px,calc(100vw - 28px))}.lvl{display:none!important}.rail{display:none}.cap{left:18px!important;right:18px;top:auto!important;bottom:56px;width:auto;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 14px rgba(5,10,20,.7)}.cap .ex button{background:rgba(15,27,46,.45)}.cap.min{right:auto!important;padding:9px 48px 9px 16px;background:rgba(15,27,46,.5);border:1px solid var(--line);border-radius:30px}.cap h2{font-size:25px}.cap p{font-size:14.5px;margin-top:8px}.ex{margin-top:12px}.ex button{font-size:13.5px;padding:8px 13px;min-height:40px}.lvl{left:18px;right:auto;bottom:16px;text-align:left;display:flex;align-items:baseline;gap:10px}.lvl b{font-size:19px}.lvl small{font-size:12px}.cnt{display:none}#bv .vig{background:linear-gradient(0deg,rgba(10,18,32,.93) 0%,rgba(10,18,32,.6) 42%,rgba(10,18,32,0) 66%)}#bv.capmin .vig{background:linear-gradient(0deg,rgba(10,18,32,.5) 0%,rgba(10,18,32,0) 20%)}}
 </style>
 <section class="view off" id="bv" aria-label="New Cairo building experience">
   <div class="rig" id="brig"><video id="tv" muted playsinline preload="auto" disablepictureinpicture></video></div>
   <div class="vig"></div>
-  <div id="caps"></div><button class="nbk hide" id="nb"><span>←</span><b id="nbT">Back</b></button>
+  <div id="caps"></div><div class="phint" id="phint"><b>Drag</b> to look around · tap <span class="pa">→</span> to move, <span class="pd"></span> for details</div><button class="nbk hide" id="nb"><span>←</span><b id="nbT">Back</b></button>
   <nav class="rail" id="rail" aria-label="Scenes"></nav>
   <div class="lvl" aria-live="polite"><small>Mountain View · New Cairo</small><b id="lvlB">The building</b></div>
   <div class="cnt"><span id="cnt">1 / 9</span><span id="cueT">Scroll</span><i id="cueI"></i></div>
@@ -255,15 +255,15 @@ const PLACES=[
  {id:'sz',n:'Sheikh Zayed',x:.83,y:.62,st:'Building 2 · The SAL experience',img:null,ready:1,p:'Modern Mountain View lines: stone, glass balconies and rooftop terraces.',li:['The same SAL experience, floor by floor','Rooftop terrace for residents','Corporate and long stays']},
  {id:'ncst',n:'North Coast',x:.19,y:.66,st:'Building 3 · Summer launch',img:null,p:'Whitewashed Mediterranean living by the sea, at resort pace.',li:['Summer and weekly stays','Beach club and pool bar','Season close-up and reopening']},
  {id:'club',n:'Community',x:.71,y:.33,st:'The clubhouse & compound',img:null,live:'com',p:'The facilities around the buildings: clubhouse, lagoon pools, parks, sports and events.',li:['Clubhouse and lagoon pools','Family events and weekend markets','Sports, parks and kids’ club']},
- {id:'dig',n:'Digital',x:.5,y:.47,st:'The SAL platform · Try it',img:'img/dig_web.jpg',live:1,p:'One app and an AI concierge that run every stay, in English and Arabic.',li:['AI concierge, chat and voice','Mobile key, services, dining and SOS','Admin console with analytics']}];
+ {id:'dig',n:'Digital Experience',x:.5,y:.47,st:'The SAL platform · Try it',img:'img/dig_web.jpg',live:1,p:'One app and an AI concierge that run every stay, in English and Arabic.',li:['AI concierge, chat and voice','Mobile key, services, dining and SOS','Admin console with analytics']}];
 const SCN=[
  {id:'k1',img:'k1',grp:'Building',lvl:'The building',st:'New Cairo · Mountain View',t:'A Mountain View address, run like a boutique hotel.',p:'Classic Mountain View architecture outside; SAL’s hospitality on every floor inside.',fx:.5,out:{x:.5,y:.7,s:2.1},go:[{l:'Enter',to:'arr',x:.5,y:.66,t:'in'}]},
  {id:'arr',grp:'Arrival',img:'k2',lvl:'Arrival',st:'Arrival',t:'A host at the door, and a door that knows you.',p:'Face recognition or a mobile key opens the building, with a SAL host and 24/7 security at every arrival.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.5,y:.62,s:2},go:[{l:'Enter lobby',to:'lobby',x:.5,y:.5,t:'in'}],bk:['Outside','k1']},
- {id:'lobby',img:'k3',fl:'G',lvl:'Lobby',st:'Ground floor · Lobby',t:'A lobby that works like a living room.',p:'Reception and concierge, a calm waiting lounge, a café and deli, and the Living Kitchen just beyond.',fx:.42,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.52,s:2},go:[{l:'Elevator',to:'lift',x:.29,y:.5,t:'in'},{l:'The Living Kitchen',to:'kit',x:.56,y:.44,t:'in'}],bk:['Arrival','arr']},
+ {id:'lobby',img:'k3b',fl:'G',lvl:'Lobby',st:'Ground floor · Lobby',t:'A lobby that works like a living room.',p:'Reception and concierge, a calm waiting lounge, a café and deli, and the Living Kitchen just beyond.',fx:.42,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.52,s:2},go:[{l:'Elevator',to:'lift',x:.43,y:.47,t:'in',lft:1},{l:'The Living Kitchen',to:'kit',x:.58,y:.47,t:'in'}],bk:['Arrival','arr']},
  {id:'kit',img:'nc_kitchen',fl:'G',lvl:'The Living Kitchen',st:'Ground floor · The Living Kitchen',t:'Cook, dine or order in, from one kitchen.',p:'A cooking studio with chef-led sessions, a delivery pass sending meals to every apartment, and a residents’ restaurant.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.5,s:1.6},bk:['Lobby','lobby']},
- {id:'lift',img:'nc_lift_lobby',fl:'G',lvl:'Elevator',st:'Ground floor · Elevator',t:'One lift ride to everything SAL runs.',p:'Facilities, apartments, penthouses and the rooftop, each a short ride from the lobby.',fx:.5,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:2.2},go:[{l:'Call elevator',to:'cabin',x:.5,y:.58,t:'lift'}],bk:['Lobby','lobby']},
+ {id:'lift',img:'nc_lift_lobby2',fl:'G',lvl:'Elevator',st:'Ground floor · Elevator',t:'One lift ride to everything SAL runs.',p:'Facilities, apartments, penthouses and the rooftop, each a short ride from the lobby.',fx:.5,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:2.2},go:[{l:'Call elevator',to:'cabin',x:.5,y:.58,t:'lift'}],bk:['Lobby','lobby']},
  {id:'cabin',img:'nc_lift_cabin',lvl:'In the lift',st:'Elevator',t:'Choose a floor.',p:'Your mobile key takes you to your own floor and the shared spaces you have access to.',fx:.72,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.5,s:1.5},go:[{l:'Rooftop',to:'roof',t:'lift',f:5},{l:'4 · Penthouses',to:'ph',t:'lift',f:4},{l:'3 · Apartments',to:'apt',t:'lift',f:3},{l:'2 · Apartments',to:'apt',t:'lift',f:2},{l:'1 · Facilities',to:'hall',t:'lift',f:1},{l:'G · Lobby',to:'lobby',t:'lift',f:0}]},
- {id:'hall',img:'nc_f1_hall',fl:'1',lvl:'Facilities floor',st:'Floor 1 · Facilities',t:'A whole floor for living well.',p:'Four rooms behind glass doors, wellness, day care, co-working and the event hall, around a Community FoodBox in the hallway.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.14,y:.55,s:1.6},go:[{l:'Wellness & fitness',to:'well',x:.12,y:.55,t:'in'},{l:'Day care',to:'day',x:.3,y:.6,t:'in'},{l:'Co-working',to:'cow',x:.385,y:.47,t:'in'},{l:'Event hall',to:'evt',x:.9,y:.6,t:'in'}],bk:['Back to elevator','cabin',1]},
+ {id:'hall',img:'nc_f1_hall2',fl:'1',lvl:'Facilities floor',st:'Floor 1 · Facilities',t:'A whole floor for living well.',p:'Four rooms behind glass doors, wellness, day care, co-working and the event hall, around a Community FoodBox in the hallway.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.14,y:.55,s:1.6},go:[{l:'Wellness & fitness',to:'well',x:.12,y:.55,t:'in'},{l:'Day care',to:'day',x:.3,y:.6,t:'in'},{l:'Co-working',to:'cow',x:.385,y:.47,t:'in'},{l:'Event hall',to:'evt',x:.9,y:.6,t:'in'}],bk:['Back to elevator','cabin',1]},
  {id:'well',img:'nc_well',fl:'1',lvl:'Wellness & fitness',st:'Floor 1 · Wellness & fitness',t:'Train, stretch and unwind, one lift away.',p:'A boutique gym with personal trainers, a yoga studio, and a sauna and steam room.',fx:.35,inn:{x:.5,y:.55,s:1.3},out:{x:.6,y:.55,s:1.6},bk:['Facilities hall','hall']},
  {id:'day',img:'nc_daycare',fl:'1',lvl:'Day care',st:'Floor 1 · Day care',t:'Little ones, looked after on the floor below.',p:'A calm, supervised day care with trained nannies, play, reading and nap time.',fx:.62,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:1.6},bk:['Facilities hall','hall']},
  {id:'cow',img:'nc_cowork',fl:'1',lvl:'Co-working & meeting',st:'Floor 1 · Co-working & meeting',t:'Work a lift ride from home.',p:'Long oak desks, private phone booths, a coffee bar and a glass meeting room for six.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.45,s:1.6},bk:['Facilities hall','hall']},
@@ -282,7 +282,8 @@ const HS=[
  {s:1,x:.655,y:.62,l:'Biometric & mobile key',st:'Arrival',t:'Your face, or your phone, is the key',p:'Face recognition or a mobile key opens the building and the apartment; guest and delivery passes are shared in a tap.',li:['Face recognition at the door','Mobile key in the SAL app','Guest and delivery passes'],by:['Roux','SAL']},
  {s:1,x:.84,y:.6,l:'24/7 security',st:'Arrival',t:'Quiet, constant security',p:'A security post at the entrance around the clock, linked to the building’s access and camera systems.',li:['Guard on duty day and night','Visitor check-in through the app','Access log for every door'],by:['SAL','Mountain View']},
  {s:2,x:.11,y:.62,l:'Reception & concierge',st:'Lobby',t:'The concierge desk',p:'Bookings, requests and recommendations, at the desk or in the app, backed by the AI concierge.',li:['Restaurant, doctor and service bookings','Parcels, keys and guest access','Answers in English and Arabic'],by:['SAL','Roux']},
- {s:2,x:.4,y:.58,l:'Waiting lounge',st:'Lobby',t:'A lounge to wait, meet or read',p:'Linen sofas, an olive tree and garden light: a living room for the whole building.',li:['Meet guests in comfort','Morning papers and coffee','Small resident gatherings'],by:['SAL']},
+ {s:2,x:.24,y:.47,l:'Community FoodBox',st:'Lobby',t:'Fresh food at any hour',p:'A FoodBox wall in the lobby, stocked with fresh meals, groceries and essentials, planned from what residents order.',li:['Fresh meals and groceries around the clock','Grab and go on the way in or out','Allergies from your profile applied'],by:['SAL','MRKT']},
+ {s:2,x:.4,y:.6,l:'Waiting lounge',st:'Lobby',t:'A lounge to wait, meet or read',p:'Linen sofas, an olive tree and garden light: a living room for the whole building.',li:['Meet guests in comfort','Morning papers and coffee','Small resident gatherings'],by:['SAL']},
  {s:2,x:.8,y:.76,l:'Café & deli',st:'Lobby',t:'The resident café and deli',p:'Coffee, fresh bakes and deli dishes from the SAL kitchen, to stay or take upstairs.',li:['Breakfast and coffee every day','Fresh bakes and ready-to-heat dishes','Pre-order in the app'],by:['SAL','TCS']},
  {s:3,x:.2,y:.56,l:'Cooking studio',st:'The Living Kitchen',t:'Cook with the chefs',p:'Chef-led TCS cooking sessions for adults, kids and families at the marble island.',li:['TCS cooking sessions','Family and kids’ classes','Book a place in the app'],by:['TCS','SAL']},
  {s:3,x:.53,y:.52,l:'Delivery pass',st:'The Living Kitchen',t:'From the pass to your door',p:'Orders are plated and packed on the pass, then taken straight up by lift, hot and on time.',li:['Order now or schedule ahead','Allergies applied from your profile','Live tracking in the app'],by:['SAL','Roux']},
@@ -377,6 +378,7 @@ $('#caps').innerHTML=SCN.map((s,i)=>{const det=HS.map((h,k)=>h.s===i?'<button da
  return '<div class="cap"><button class="tg ctg" aria-label="Collapse or expand">–</button><div class="ct">'+SCN[i].lvl+'</div><div class="kick">'+s.st+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p>'+(nv?'<div class="exl">Go to</div><div class="ex nx">'+nv+'</div>':'')+(det?'<div class="exl">Details</div><div class="ex">'+det+'</div>':'')+'</div>'}).join('');
 const CAPS=[...document.querySelectorAll('.cap')];let capMin=false;
 document.querySelectorAll('.ctg').forEach(b=>b.onclick=()=>{capMin=!capMin;CAPS.forEach(c=>c.classList.toggle('min',capMin));$('#bv').classList.toggle('capmin',capMin);document.querySelectorAll('.ctg').forEach(x=>x.textContent=capMin?'+':'–');place()});
+if(mob()){capMin=true;CAPS.forEach(c=>c.classList.add('min'));$('#bv').classList.add('capmin');document.querySelectorAll('.ctg').forEach(x=>x.textContent='+')}
 document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{if(b.dataset.j!=null)goItem(SCN[+b.dataset.s].go[+b.dataset.j]);else if(b.dataset.h)openP(+b.dataset.h);else if(b.dataset.act==='world')leave()});
 $('#rail').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'"><span>'+NL(i)+'</span><i></i></button>').join('');
 const GRP=[['Building','k1'],['Arrival','arr'],['Lobby','lobby'],['Elevator','cabin',1],['Floor 1 · Facilities','hall',1,1],['Floor 2–3 · Apartments','apt',1,2],['Floor 4 · Penthouse','ph',1,4],['Rooftop','roof',1,5],['Leave building','k8']];
@@ -386,11 +388,11 @@ const SB=[...document.querySelectorAll('#secL button')];SB.forEach(b=>b.onclick=
 $('#secB').onclick=()=>{const o=$('#secw').classList.toggle('open');$('#secB').setAttribute('aria-expanded',o)};
 const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=()=>animateTo(+b.dataset.i));
 let vw,vh,WL=[],HL=[],LX=[],TL=[];
-function layB(){vw=innerWidth;vh=innerHeight;const W=Math.max(vw,vh*AR),H=W/AR;
+function layB(){vw=innerWidth;vh=innerHeight;const W=mob()?vh*1.14*AR:Math.max(vw,vh*AR),H=W/AR;
  L.forEach((d,i)=>{let lx=W>vw*1.15?cl(vw/2-SCN[i].fx*W,vw-W,0):(vw-W)/2;WL[i]=W;HL[i]=H;LX[i]=lx;TL[i]=(vh-H)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:TL[i]+'px'})});FP.style.fontSize=(H*.0165)+'px';place()}
 function place(){CAPS.forEach((c,k)=>{c.style.left=c.style.top='';if(mob())return;const cw=c.offsetWidth,ch=c.offsetHeight;
  const pts=HS.filter(h=>h.s===k).concat((SCN[k].go||[]).filter(n=>n.x!=null)).map(h=>{const x=LX[k]+h.x*WL[k],y=TL[k]+h.y*HL[k],lw=h.l.length*7.4+64;return h.x>.66?[x-lw,y-24,x+24,y+24]:[x-24,y-24,x+lw,y+24]});
- const m=Math.max(vw*.035,20),C=[{left:m,top:vh-ch-80},{left:m,top:140},{left:vw-cw-200,top:88},{left:vw-cw-200,top:vh-ch-110},{left:m,top:(vh-ch)/2},{left:vw-cw-200,top:(vh-ch)/2},{left:(vw-cw)/2,top:88}];
+ const m=Math.max(vw*.035,20),C=[{left:m,top:vh-ch-80},{left:m,top:140},{left:vw-cw-28,top:88},{left:vw-cw-28,top:vh-ch-110},{left:m,top:(vh-ch)/2},{left:vw-cw-28,top:(vh-ch)/2},{left:(vw-cw)/2,top:88}];
  let best=C[0],bo=1e12;C.forEach((p,j)=>{const r=[p.left-30,p.top-20,p.left+cw+30,p.top+ch+20];let o=0;pts.forEach(q=>{if(q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1])o+=1e5;const w=Math.min(r[2],q[2])-Math.max(r[0],q[0]),h=Math.min(r[3],q[3])-Math.max(r[1],q[1]);if(w>0&&h>0)o+=w*h});o+=j*.5;if(o<bo){bo=o;best=p}});
  c.style.left=best.left+'px';c.style.top=best.top+'px'})}
 /* camera: one gesture = one full, slow scene; never skips, never stops halfway */
@@ -420,7 +422,7 @@ addEventListener('keydown',e=>{if(popOpen){if(e.key==='Escape')closeP();if(e.key
 /* enter / leave */
 let D=0,dAnim=null;
 function dive(to,cb){const from=D,t0=performance.now(),dur=1700;if(dAnim)cancelAnimationFrame(dAnim);const tk=n=>{const t=Math.min(1,(n-t0)/dur);D=from+(to-from)*easeS(t);if(t<1)dAnim=requestAnimationFrame(tk);else{dAnim=null;cb&&cb()}};dAnim=requestAnimationFrame(tk)}
-function enter(){stopTour();hideCard();sel=-1;if(mode==='bld')return;mode='dive';Q=0;TR=null;lastI=-1;LB=false;CURF=0;LF.className='';dive(1,()=>{});setTimeout(()=>{$('#bv').classList.remove('off');$('#world').classList.add('off');$('#back').classList.remove('hide');mode='bld';},900)}
+function enter(){stopTour();hideCard();sel=-1;if(mode==='bld')return;mode='dive';Q=0;TR=null;lastI=-1;BX=BY=0;if(mob()){const h=$('#phint');setTimeout(()=>h.classList.add('on'),1400);setTimeout(()=>h.classList.remove('on'),6400)}LB=false;CURF=0;LF.className='';dive(1,()=>{});setTimeout(()=>{$('#bv').classList.remove('off');$('#world').classList.add('off');$('#back').classList.remove('hide');mode='bld';},900)}
 function leave(){if(popOpen)closeP();TR=null;$('#lvb').classList.add('hide');$('#nb').classList.add('hide');lastI=-1;mode='world';$('#bv').classList.add('off');$('#world').classList.remove('off');$('#back').classList.add('hide');dive(0);}
 $('#back').onclick=leave;$('#home').onclick=()=>{if(mode==='bld')leave()};
 /* pop-up */
@@ -451,7 +453,7 @@ function liftTo(to,f){if(TR||LB||mode!=='bld')return;if(popOpen)closeP();$('#sec
  const dest=to===SI.cabin?CURF:(f!=null?f:floorOf(to));const from=CURF;LB=true;
  const D=$('#lfD'),A=$('#lfA'),Nm=$('#lfN');D.textContent=FLL[from];Nm.textContent=FLNAME[from];A.textContent=dest>from?'▲':dest<from?'▼':'';
  LF.className='on';
- setTimeout(()=>{Q=to;if(to===SI.cabin)fpSet(from);let c=from;const stp=dest>c?1:-1;LF.classList.add('mv');
+ setTimeout(()=>{Q=to;BX=BY=0;if(to===SI.cabin)fpSet(from);let c=from;const stp=dest>c?1:-1;LF.classList.add('mv');
   const tick=()=>{if(c===dest){LF.classList.remove('mv');LF.classList.add('ding');CURF=dest;fpSet(dest);A.textContent='';
      setTimeout(()=>{LF.className='';setTimeout(()=>{LB=false},1150)},650);return}
    c+=stp;D.textContent=FLL[c];Nm.textContent=FLNAME[c];setTimeout(tick,520)};
@@ -462,9 +464,16 @@ FP.innerHTML='<div class="fpd"><i id="fpA">●</i><b id="fpD">G</b><span id="fpN
 L[SI.cabin].appendChild(FP);FP.querySelectorAll('button').forEach(b=>b.onclick=()=>liftTo(SI[b.dataset.go],+b.dataset.f));
 function fpSet(f){$('#fpD').textContent=FLL[f];$('#fpN').textContent=FLNAME[f];FP.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
 /* nav pins on the image */
-SCN.forEach((S,k)=>(S.go||[]).forEach(n=>{if(n.x==null)return;const e=document.createElement('div');e.className='pin npin'+(n.x>.66?' left':'');e.style.left=n.x*100+'%';e.style.top=n.y*100+'%';
+SCN.forEach((S,k)=>(S.go||[]).forEach(n=>{if(n.x==null)return;const e=document.createElement('div');e.className='pin npin'+(n.x>.66||n.lft?' left':'');e.style.left=n.x*100+'%';e.style.top=n.y*100+'%';
  e.innerHTML='<div class="pv"><i style="background-image:url(img/'+SCN[SI[n.to]].img+'.jpg);background-size:cover;background-position:center"></i><div><b>'+SCN[SI[n.to]].lvl+'</b><span>Go to</span></div></div><button class="pb" aria-label="Go to '+n.l+'"><span class="nd">→</span><span class="lab">'+n.l+'</span></button>';
  e.querySelector('.pb').onclick=()=>goItem(n);L[k].appendChild(e)}));
+/* touch pan: drag to look around the scene */
+let BX=0,BY=0,PD=null,PMOV=false;
+function clampP(){const k=Q;BX=cl(BX,innerWidth-WL[k]-LX[k],-LX[k]);BY=cl(BY,innerHeight-HL[k]-TL[k],-TL[k])}
+$('#bv').addEventListener('touchstart',e=>{if(mode!=='bld'||TR||LB||popOpen||e.touches.length!==1||e.target.closest('.cap,.secw,#nb,header,#pop,#lift'))return;const t=e.touches[0];PD={x:t.clientX,y:t.clientY,bx:BX,by:BY};PMOV=false},{passive:true});
+$('#bv').addEventListener('touchmove',e=>{if(!PD)return;const t=e.touches[0],dx=t.clientX-PD.x,dy=t.clientY-PD.y;if(Math.abs(dx)+Math.abs(dy)>8)PMOV=true;BX=PD.bx+dx;BY=PD.by+dy;clampP();e.preventDefault()},{passive:false});
+$('#bv').addEventListener('touchend',()=>{PD=null;setTimeout(()=>PMOV=false,60)},{passive:true});
+$('#brig').addEventListener('click',e=>{if(PMOV){e.stopPropagation();e.preventDefault()}},true);
 /* back and leave */
 $('#nb').onclick=()=>{const b=SCN[Q].bk;if(!b)return;if(b[2])liftTo(SI[b[1]]);else nav(SI[b[1]],'back')};
 $('#lvb').onclick=()=>nav(SI.k8,'back');
@@ -486,10 +495,10 @@ function frame(now){const t=(now-T0)/1000;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
   L.forEach((d,k)=>{let o=0,zt=1,fx=.5,fy=.5,z=1;
    if(k===a){o=TR?1-sm(TR.f0,TR.f1,u):1;if(TR){zt=1+(TR.z-1)*(TR.z>1.2?ei(u):eo(u));fx=TR.zx;fy=TR.zy}}
    else if(k===bI){o=sm(TR.f0,TR.f1,u);z=2;zt=TR.s0+(1-TR.s0)*eo(sm(TR.f0,1,u))}
-   BB[k].style.opacity=o;if(o>0){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k];d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform='translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px)';d.style.filter='none'}else d.classList.remove('vis');
+   BB[k].style.opacity=o;if(o>0){const ox=(fx-.5)*WL[k],oy=(fy-.5)*HL[k],pb=k===a?'translate('+BX+'px,'+BY+'px) ':'';d.classList.add('vis');d.style.opacity=o;d.style.zIndex=z;d.style.transform=pb+'translate('+ox+'px,'+oy+'px) scale('+zt+') translate('+(-ox)+'px,'+(-oy)+'px)';d.style.filter='none'}else d.classList.remove('vis');
    d.classList.toggle('live',!TR&&!LB&&k===Q&&!popOpen&&mode==='bld')});
   CAPS.forEach((c,k)=>{let o=0;if(TR){if(k===a)o=1-sm(0,.3,u);else if(k===bI)o=sm(.72,1,u)}else o=k===Q?1:0;c.style.opacity=o;c.style.transform='translateY('+((1-o)*16)+'px)';c.classList.toggle('on',o>.6&&mode==='bld')});
-  if(TR&&u>=1){Q=TR.b;TR=null}
+  if(TR&&u>=1){Q=TR.b;TR=null;BX=BY=0}
   const ci=TR?(u>.5?bI:a):Q;if(ci!==lastI){const S=SCN[ci];if(S.fl&&!LB){const f=floorOf(ci);if(f!=null)CURF=f}const g=GOF[S.id];$('#secT').textContent=GRP[g][0];SB.forEach((b,k)=>b.classList.toggle('on',k===g));const b=$('#lvlB');b.classList.add('swap');setTimeout(()=>{b.textContent=S.lvl;b.classList.remove('swap')},260);lastI=ci;
    const bk=S.bk;$('#nb').classList.toggle('hide',!bk);if(bk){const sh=bk[0].replace(/^Back to /,'');$('#nbT').textContent=mob()?sh.charAt(0).toUpperCase()+sh.slice(1):bk[0]}$('#lvb').classList.toggle('hide',['k1','arr','k8','k9'].includes(S.id));setTimeout(place,30)}}
  requestAnimationFrame(frame)}
@@ -613,6 +622,36 @@ try{if(location.hash)history.replaceState(null,'',location.pathname)}catch(e){}
 #dx .dxw,#dx .dxp,#cx>*{max-width:100%;box-sizing:border-box}
 @media(max-width:760px){.secw{width:min(200px,calc(100vw - 150px))!important}.nbk{max-width:calc(100vw - 236px)}.fpan button,.fpk{display:none}}
 #secT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* nav pins: a little smaller, float, clearer hover */
+.nd{width:34px;height:34px;font-size:15px}
+#brig .npin .pb{left:-17px;top:-17px}
+#brig .npin.left .pb{left:auto;right:-17px}
+#brig .npin .lab{font-size:12px;padding:6px 12px}
+#brig .npin .pb{animation:bob 2.6s ease-in-out infinite;transition:transform .3s}
+#brig .npin .pb:hover,#brig .npin .pb:focus-visible{animation-play-state:paused;transform:scale(1.08)}
+#brig .npin .pb:hover .nd,#brig .npin .pb:focus-visible .nd{background:var(--bronze);color:var(--cream);transform:translateX(3px)}
+#brig .npin.left .pb:hover .nd{transform:translateX(-3px)}
+#brig .npin .pb:hover .lab,#brig .npin .pb:focus-visible .lab{background:var(--bronze)!important;color:var(--cream)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.phint{position:fixed;left:50%;top:112px;transform:translate(-50%,-8px);z-index:44;padding:8px 14px;border-radius:30px;background:rgba(15,27,46,.82);border:1px solid var(--line);font-size:12px;color:var(--cream);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+.phint.on{opacity:1;transform:translate(-50%,0)}
+.phint .pa{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--cream);color:var(--ink);font-size:11px;font-weight:700}
+.phint .pd{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 3px rgba(193,154,98,.6);margin:0 2px}
+@media(max-width:760px){
+ #brig{touch-action:none}
+ #brig .pin .pv{display:none}
+ #brig .pb{left:-15px;top:-15px;gap:6px}
+ #brig .pin.left .pb{left:auto;right:-15px}
+ #brig .dot{width:30px;height:30px}
+ #brig .dot::before{inset:9px;box-shadow:0 0 0 3px rgba(193,154,98,.6),0 3px 10px rgba(0,0,0,.45)}
+ #brig .lab{font-size:11px;padding:4px 9px}
+ .nd{width:28px;height:28px;font-size:13px}
+ .nd::after{inset:-6px}
+ #brig .npin .pb{left:-14px;top:-14px}
+ #brig .npin.left .pb{left:auto;right:-14px}
+ #brig .npin .lab{font-size:11px;padding:5px 10px}
+}
 </style>
 <section id="cx" aria-label="The community and clubhouse"><button class="x" id="cxx" aria-label="Close">×</button>
 <div class="cxh"><div class="in"><div class="kick">SAL Living · The community</div><h2>A whole community<br>around every home.</h2><p>Every SAL building sits inside a Mountain View community: a clubhouse, lagoon pools, parks, sports and a calendar of events, all a short walk from your door.</p></div></div>

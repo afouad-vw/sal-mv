@@ -396,8 +396,15 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
 /* mobile scroll hardening (iOS / in-frame) */
 .obw{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.sb{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
-.tabs{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.sb{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tabs{-webkit-overflow-scrolling:touch}
+.talk,.tapring{display:none}
+@media(max-width:640px){.tabs{flex-wrap:wrap!important;overflow:visible!important}.tabs button{padding:8px 12px;font-size:13px}
+ .orbname b{display:block}.talk{display:flex;width:max-content;margin:6px auto 0;align-items:center;gap:7px;padding:7px 14px;border-radius:30px;background:rgba(246,239,228,.94);color:#0f1b2e;font-size:12.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);animation:talkp 2.4s ease-in-out infinite}
+ .tapring{display:block;position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(242,201,138,.7);transform:translate(-50%,-58%) scale(.85);opacity:0;pointer-events:none;animation:tapr 2.8s ease-out infinite}
+ .tapring.r2{animation-delay:1.4s}}
+@keyframes talkp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes tapr{0%{opacity:.8;transform:translate(-50%,-58%) scale(.85)}100%{opacity:0;transform:translate(-50%,-58%) scale(1.35)}}
 @media(max-width:640px){
  .sheet{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(180deg,rgba(15,27,46,.97),rgba(10,18,32,.98))!important;height:calc(100dvh - 44px)}
  .sheet::before{display:none}
@@ -417,7 +424,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 </header>
 
 <main id="home">
-  <div class="orbw" id="orbw" role="button" tabindex="0" aria-label="Talk to Sal, your AI concierge"><canvas id="orb"></canvas><div class="orbname"><b>Sal</b><small>Your AI concierge · tap to talk, drag to spin</small></div></div>
+  <div class="orbw" id="orbw" role="button" tabindex="0" aria-label="Talk to Sal, your AI concierge"><canvas id="orb"></canvas><div class="orbname"><b>Sal</b><small>Your AI concierge · tap to talk, drag to spin</small><span class="talk" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Tap Sal to talk</span></div><i class="tapring"></i><i class="tapring r2"></i></div>
   <div id="sats"></div>
 </main>
 
@@ -808,5 +815,18 @@ $('#bSos').onclick=()=>open('sos');
 /* ---------- mobile preview ---------- */
 $('#bDev').onclick=()=>{$('#devF').src='index.html?embed=1';$('#dev').classList.add('on')};$('#devX').onclick=()=>{$('#dev').classList.remove('on');$('#devF').src='about:blank'};
 </script>
+
+<script>/* touch scrolling that works inside any webview: drives scroll containers by hand */
+(function(){if(!matchMedia('(pointer:coarse)').matches)return;
+ let st=null;const can=(e,ax)=>{const c=getComputedStyle(e),o=ax==='y'?c.overflowY:c.overflowX;return(o==='auto'||o==='scroll')&&(ax==='y'?e.scrollHeight>e.clientHeight+1:e.scrollWidth>e.clientWidth+1)};
+ const find=(t,ax)=>{let e=t;while(e&&e!==document.body){if(e.nodeType===1&&can(e,ax))return e;e=e.parentElement}return null};
+ document.addEventListener('touchstart',e=>{if(e.touches.length!==1){st=null;return}const t=e.target;if(t.closest('canvas,.sig,#orbw,#shold,input[type=range]')){st=null;return}const p=e.touches[0];st={t,x:p.clientX,y:p.clientY,ax:null,el:null,lx:p.clientX,ly:p.clientY,lt:performance.now(),v:0};if(st.mo)cancelAnimationFrame(st.mo);if(window.__mo)cancelAnimationFrame(window.__mo)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!st)return;const p=e.touches[0],dx=p.clientX-st.x,dy=p.clientY-st.y;
+  if(!st.ax){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;st.ax=Math.abs(dy)>=Math.abs(dx)?'y':'x';st.el=find(st.t,st.ax);if(!st.el){st=null;return}}
+  e.preventDefault();const now=performance.now(),d=st.ax==='y'?st.ly-p.clientY:st.lx-p.clientX;
+  if(st.ax==='y')st.el.scrollTop+=d;else st.el.scrollLeft+=d;st.v=d/Math.max(1,now-st.lt);st.lx=p.clientX;st.ly=p.clientY;st.lt=now},{passive:false});
+ document.addEventListener('touchend',()=>{if(!st||!st.el){st=null;return}let v=st.v*16;const el=st.el,ax=st.ax;st=null;
+  const f=()=>{if(Math.abs(v)<.4)return;if(ax==='y')el.scrollTop+=v;else el.scrollLeft+=v;v*=.95;window.__mo=requestAnimationFrame(f)};window.__mo=requestAnimationFrame(f)},{passive:true});
+})();</script>
 </body>
 </html>
