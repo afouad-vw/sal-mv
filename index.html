@@ -22,6 +22,29 @@ img{display:block}
 @keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
 @keyframes kb{0%{transform:scale(1.05)}100%{transform:scale(1.14) translate(-1.5%,-1%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#lift{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#lift.on{pointer-events:auto}
+#lift i{position:absolute;top:0;bottom:0;width:50.4%;background:linear-gradient(90deg,#5d4529,#a9804c 22%,#dcbd86 48%,#b8915a 72%,#6e5332);box-shadow:inset 0 0 60px rgba(40,25,10,.45);transition:transform .8s cubic-bezier(.7,0,.25,1)}
+#lift i.l{left:0;transform:translateX(-101%);border-right:1px solid rgba(40,25,10,.5)}#lift i.r{right:0;transform:translateX(101%)}
+#lift.lift.on i{transform:none}
+#lift .fd{position:absolute;inset:0;background:#0f1b2e;opacity:0;transition:opacity .45s}
+#lift.fade.on .fd{opacity:1}
+#lift b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 30px;border-radius:16px;background:rgba(15,27,46,.88);color:#f6efe4;font:400 26px/1.2 Marcellus,serif;text-align:center;opacity:0;transition:opacity .35s;white-space:nowrap}
+#lift b small{display:block;font:500 11px/1.6 Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e6c793;margin-bottom:4px}
+#lift.lift.on b{opacity:1;transition-delay:.55s}
+#lift.fade b{display:none}
+.fpan{position:absolute;left:65.9%;top:15.6%;width:15.7%;height:76%;display:flex;flex-direction:column;align-items:center;gap:.55em;padding:1.1em .8em;box-sizing:border-box;font-family:Jost,sans-serif;color:#f6efe4;pointer-events:none}
+.layer.live .fpan{pointer-events:auto}
+.fpd{width:100%;padding:.7em .4em;border-radius:.6em;background:rgba(0,0,0,.35);border:1px solid rgba(230,199,147,.35);text-align:center;margin-bottom:.6em;box-sizing:border-box}
+.fpd i{font-style:normal;color:#e6c793;font-size:.8em}.fpd b{display:block;font:400 2.6em/1 Marcellus,serif;color:#e6c793;text-shadow:0 0 .4em rgba(230,199,147,.6)}
+.fpd span{display:block;font-size:.72em;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:.3em}
+.fpan button{display:flex;align-items:center;gap:.7em;width:100%;padding:.35em .5em;border-radius:3em;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.fpan button em{flex:none;display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;font:400 1.15em/1 Marcellus,serif;font-style:normal;background:radial-gradient(circle at 35% 30%,#f1d9a8,#b88c52 60%,#7d5b30);color:#2a1d0e;box-shadow:0 .15em .4em rgba(0,0,0,.5),inset 0 0 0 .12em rgba(255,240,210,.45)}
+.fpan button span{font-size:.92em;letter-spacing:.08em}
+.fpan button:hover em,.fpan button.on em,.fpan button:focus-visible em{box-shadow:0 0 0 .18em #e6c793,0 0 1.2em rgba(230,199,147,.9);color:#0f1b2e}
+.fpan button:focus-visible{outline:none}
+.fpk{margin-top:auto;font-size:.62em;letter-spacing:.24em;text-transform:uppercase;opacity:.5}
+.ex button.nv{background:rgba(193,154,98,.3)}
 </style>
 </head>
 <body>
@@ -223,6 +246,7 @@ header>*{pointer-events:auto}
 .pnav button:hover{background:var(--bronze);color:var(--ink)}
 @media(max-width:760px){#pop{padding:10px;align-items:end}.ppan{display:block;max-height:88vh;overflow-y:auto;border-radius:24px}.pimg{min-height:0;height:54vw}.pbody{overflow:visible;padding:22px 20px 24px}.pbody h3{font-size:27px}.pbody p{font-size:15.5px}}
 </style>
+<div id="lift" class="fade"><i class="l"></i><i class="r"></i><div class="fd"></div><b></b></div>
 <div id="pop" role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="pbg" id="pbg"></div>
   <div class="ppan" id="ppan"><div class="pimg"><i id="pI"></i></div><button class="px" id="pX" aria-label="Close">×</button>
@@ -243,53 +267,78 @@ const PLACES=[
  {id:'club',n:'Community',x:.71,y:.33,st:'The clubhouse & compound',img:null,live:'com',p:'The facilities around the buildings: clubhouse, lagoon pools, parks, sports and events.',li:['Clubhouse and lagoon pools','Family events and weekend markets','Sports, parks and kids’ club']},
  {id:'dig',n:'Digital',x:.5,y:.47,st:'The SAL platform · Try it',img:'img/dig_web.jpg',live:1,p:'One app and an AI concierge that run every stay, in English and Arabic.',li:['AI concierge, chat and voice','Mobile key, services, dining and SOS','Admin console with analytics']}];
 const SCN=[
- {img:'k1',lvl:'The building',st:'New Cairo · Mountain View',t:'A Mountain View address, run like a boutique hotel.',p:'Classic Mountain View architecture outside; SAL’s hospitality on every floor inside.',fx:.5,out:{x:.5,y:.7,s:2.1}},
- {img:'k2',lvl:'Arrival',st:'Arrival',t:'A host at the door, and a door that knows you.',p:'Face recognition or a mobile key opens the building, with a SAL host and 24/7 security at every arrival.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.5,y:.62,s:2}},
- {img:'k3',lvl:'Lobby',st:'Lobby',t:'A lobby that works like a living room.',p:'Concierge, a calm waiting lounge, a mini café and deli, and a community FoodBox open around the clock.',fx:.42,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.52,s:2}},
- {img:'nc_well',lvl:'Wellness & fitness',st:'Wellness & fitness',t:'Train, stretch and unwind, one lift away.',p:'A boutique gym with personal trainers, a yoga studio, and a sauna and steam room.',fx:.35,inn:{x:.5,y:.55,s:1.3},out:{x:.6,y:.55,s:1.8}},
- {img:'nc_cowork',lvl:'Co-working & meeting',st:'Co-working & meeting',t:'Work one floor down from home.',p:'Long oak desks, private phone booths, a coffee bar and a glass meeting room for six.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.45,s:1.8}},
- {img:'nc_event',lvl:'Event hall',st:'Event hall',t:'A stage for the building’s best evenings.',p:'An intimate hall with a small stage and piano, for concerts, talks, screenings and private celebrations.',fx:.5,inn:{x:.5,y:.5,s:1.3},out:{x:.5,y:.5,s:1.8}},
- {img:'nc_daycare',lvl:'Day care',st:'Day care',t:'Little ones, looked after downstairs.',p:'A calm, supervised day care with trained nannies, play, reading and nap time.',fx:.62,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:1.8}},
- {img:'nc_kitchen',lvl:'The Living Kitchen',st:'The Living Kitchen',t:'Cook, dine or order in, from one kitchen.',p:'A cooking studio with chef-led sessions, a delivery pass sending meals to every apartment, and a residents’ restaurant.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.47,s:2}},
- {img:'k6',lvl:'Smart home',st:'Home · Smart home',t:'A home that answers to a tap or a word.',p:'Lights, curtains, climate and the door lock, in the SAL app or by voice.',fx:.6,inn:{x:.5,y:.5,s:1.35},out:{x:.5,y:.45,s:1.5}},
- {img:'k7',lvl:'Housekeeping & dining',st:'Home · Housekeeping & dining',t:'Dinner at the table, the bed made.',p:'Order dinner now or schedule it, and book housekeeping on your own routine.',fx:.45,inn:{x:.5,y:.5,s:1.2},out:{x:.5,y:.45,s:2}},
- {img:'k8',lvl:'Leaving & returning',st:'Leaving & returning',t:'Leave lightly. Come back to a home that’s ready.',p:'Away mode looks after the apartment while you travel; your host and your preferences are waiting when you return.',fx:.5,inn:{x:.5,y:.45,s:1.5},out:{x:.5,y:.5,s:.78}},
- {img:'k9',lvl:'New Cairo',st:'New Cairo · Finale',t:'One building, a whole community around it.',p:'SAL runs the home; Mountain View’s community surrounds it.',fx:.5,inn:{x:.5,y:.55,s:1.6},end:1}];
+ {id:'k1',img:'k1',lvl:'The building',st:'New Cairo · Mountain View',t:'A Mountain View address, run like a boutique hotel.',p:'Classic Mountain View architecture outside; SAL’s hospitality on every floor inside.',fx:.5,out:{x:.5,y:.7,s:2.1}},
+ {id:'arr',img:'k2',lvl:'Arrival',st:'Arrival',t:'A host at the door, and a door that knows you.',p:'Face recognition or a mobile key opens the building, with a SAL host and 24/7 security at every arrival.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.5,y:.62,s:2}},
+ {id:'lobby',img:'k3',fl:'G',lvl:'Lobby',st:'Ground floor · Lobby',t:'A lobby that works like a living room.',p:'Reception and concierge, a calm waiting lounge, a café and deli, and the Living Kitchen just beyond.',fx:.42,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.52,s:2}},
+ {id:'kit',img:'nc_kitchen',fl:'G',lvl:'The Living Kitchen',st:'Ground floor · The Living Kitchen',t:'Cook, dine or order in, from one kitchen.',p:'A cooking studio with chef-led sessions, a delivery pass sending meals to every apartment, and a residents’ restaurant.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.5,s:1.6},nav:[['Elevator','lift']]},
+ {id:'lift',img:'nc_lift_lobby',fl:'G',lvl:'Elevator',st:'Ground floor · Elevator',t:'One lift ride to everything SAL runs.',p:'Facilities, apartments, penthouses and the rooftop, each a short ride from the lobby.',fx:.5,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:2.2}},
+ {id:'cabin',img:'nc_lift_cabin',lvl:'In the lift',st:'Elevator',t:'Choose a floor.',p:'Your mobile key takes you to your own floor and the shared spaces you have access to.',fx:.72,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.5,s:1.5},nav:[['Rooftop','roof',1],['4 · Penthouses','ph',1],['2–3 · Apartments','apt',1],['1 · Facilities','hall',1],['G · Lobby','lobby',1]]},
+ {id:'hall',img:'nc_f1_hall',fl:'1',lvl:'Facilities floor',st:'Floor 1 · Facilities',t:'A whole floor for living well.',p:'Four rooms behind glass doors, wellness, day care, co-working and the event hall, around a Community FoodBox in the hallway.',fx:.5,inn:{x:.5,y:.5,s:1.25},out:{x:.14,y:.55,s:1.6},nav:[['Elevator','cabin',1]]},
+ {id:'well',img:'nc_well',fl:'1',lvl:'Wellness & fitness',st:'Floor 1 · Wellness & fitness',t:'Train, stretch and unwind, one lift away.',p:'A boutique gym with personal trainers, a yoga studio, and a sauna and steam room.',fx:.35,inn:{x:.5,y:.55,s:1.3},out:{x:.6,y:.55,s:1.6},nav:[['← Facilities floor','hall']]},
+ {id:'day',img:'nc_daycare',fl:'1',lvl:'Day care',st:'Floor 1 · Day care',t:'Little ones, looked after on the floor below.',p:'A calm, supervised day care with trained nannies, play, reading and nap time.',fx:.62,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.55,s:1.6},nav:[['← Facilities floor','hall']]},
+ {id:'cow',img:'nc_cowork',fl:'1',lvl:'Co-working & meeting',st:'Floor 1 · Co-working & meeting',t:'Work a lift ride from home.',p:'Long oak desks, private phone booths, a coffee bar and a glass meeting room for six.',fx:.45,inn:{x:.5,y:.55,s:1.3},out:{x:.5,y:.45,s:1.6},nav:[['← Facilities floor','hall']]},
+ {id:'evt',img:'nc_event',fl:'1',lvl:'Event hall',st:'Floor 1 · Event hall',t:'A stage for the building’s best evenings.',p:'An intimate hall with a small stage and piano, for concerts, talks, screenings and private celebrations.',fx:.5,inn:{x:.5,y:.5,s:1.3},out:{x:.5,y:.5,s:1.6},nav:[['← Facilities floor','hall'],['Elevator','cabin',1]]},
+ {id:'apt',img:'nc_apt_entrance',fl:'2–3',lvl:'Apartment entrance',st:'Floors 2–3 · Apartments',t:'Your front door, opened by your phone or your face.',p:'A quiet corridor, a smart lock and a console for parcels and deliveries left with care.',fx:.55,inn:{x:.5,y:.5,s:1.3},out:{x:.5,y:.5,s:2.2},nav:[['Elevator','cabin',1]]},
+ {id:'liv',img:'nc_apt_living',fl:'2–3',lvl:'Living room',st:'Apartments · Living room',t:'A home that answers to a tap or a word.',p:'Lights, curtains, climate, screens and dinner, in the SAL app or by voice.',fx:.45,inn:{x:.5,y:.5,s:1.35},out:{x:.12,y:.5,s:1.5}},
+ {id:'bed',img:'nc_apt_bedroom',fl:'2–3',lvl:'Bedroom',st:'Apartments · Bedroom',t:'The bed made, the laundry back, everything working.',p:'Housekeeping, laundry and maintenance on your own routine, booked and changed in the app.',fx:.6,inn:{x:.5,y:.5,s:1.25},out:{x:.5,y:.5,s:1.4},nav:[['Elevator','cabin',1]]},
+ {id:'ph',img:'nc_penthouse',fl:'4',lvl:'Penthouses',st:'Floor 4 · Penthouses',t:'Double height, a private terrace, the same service.',p:'Penthouses with a mezzanine library, a fireplace lounge and a terrace pool, looked after by SAL like every home in the building.',fx:.45,inn:{x:.5,y:.5,s:1.3},out:{x:.5,y:.5,s:1.4},nav:[['Elevator','cabin',1]]},
+ {id:'roof',img:'nc_rooftop',fl:'R',lvl:'Rooftop',st:'Rooftop lounge',t:'Sunset over the compound, for every resident.',p:'A rooftop lounge with a bar, long tables for dinner and views across Mountain View.',fx:.55,inn:{x:.5,y:.5,s:1.3},out:{x:.5,y:.5,s:1.5},nav:[['Elevator','cabin',1]]},
+ {id:'k8',img:'k8',lvl:'Leaving & returning',st:'Leaving & returning',t:'Leave lightly. Come back to a home that’s ready.',p:'Away mode looks after the apartment while you travel; your host and your preferences are waiting when you return.',fx:.5,inn:{x:.5,y:.45,s:1.5},out:{x:.5,y:.5,s:.78}},
+ {id:'k9',img:'k9',lvl:'New Cairo',st:'New Cairo · Finale',t:'One building, a whole community around it.',p:'SAL runs the home; Mountain View’s community surrounds it.',fx:.5,inn:{x:.5,y:.55,s:1.6},end:1}];
+const SI={};SCN.forEach((s,i)=>SI[s.id]=i);
 const HS=[
- 
- 
  {s:1,x:.37,y:.6,l:'Welcome host',st:'Arrival',t:'A host who knows your name',p:'Every arrival is met at the door by a SAL host, with a short tour and the week’s events.',li:['Personal welcome and building tour','Help with luggage and settling in','A settle-in check after three days'],by:['SAL']},
  {s:1,x:.655,y:.62,l:'Biometric & mobile key',st:'Arrival',t:'Your face, or your phone, is the key',p:'Face recognition or a mobile key opens the building and the apartment; guest and delivery passes are shared in a tap.',li:['Face recognition at the door','Mobile key in the SAL app','Guest and delivery passes'],by:['Roux','SAL']},
  {s:1,x:.84,y:.6,l:'24/7 security',st:'Arrival',t:'Quiet, constant security',p:'A security post at the entrance around the clock, linked to the building’s access and camera systems.',li:['Guard on duty day and night','Visitor check-in through the app','Access log for every door'],by:['SAL','Mountain View']},
- {s:2,x:.11,y:.62,l:'Concierge',st:'Lobby',t:'The concierge desk',p:'Bookings, requests and recommendations, at the desk or in the app, backed by the AI concierge.',li:['Restaurant, doctor and service bookings','Parcels, keys and guest access','Answers in English and Arabic'],by:['SAL','Roux']},
- {s:2,x:.23,y:.47,l:'Community FoodBox',st:'Lobby',t:'Fresh food at any hour',p:'A FoodBox wall stocked with fresh meals, groceries and essentials, planned from what residents order.',li:['Fresh meals and groceries around the clock','Allergies from your profile applied','Weekly meal plans and family boxes'],by:['SAL','MRKT']},
+ {s:2,x:.11,y:.62,l:'Reception & concierge',st:'Lobby',t:'The concierge desk',p:'Bookings, requests and recommendations, at the desk or in the app, backed by the AI concierge.',li:['Restaurant, doctor and service bookings','Parcels, keys and guest access','Answers in English and Arabic'],by:['SAL','Roux']},
  {s:2,x:.4,y:.58,l:'Waiting lounge',st:'Lobby',t:'A lounge to wait, meet or read',p:'Linen sofas, an olive tree and garden light: a living room for the whole building.',li:['Meet guests in comfort','Morning papers and coffee','Small resident gatherings'],by:['SAL']},
  {s:2,x:.8,y:.76,l:'Café & deli',st:'Lobby',t:'The resident café and deli',p:'Coffee, fresh bakes and deli dishes from the SAL kitchen, to stay or take upstairs.',li:['Breakfast and coffee every day','Fresh bakes and ready-to-heat dishes','Pre-order in the app'],by:['SAL','TCS']},
- {s:3,x:.14,y:.74,l:'Gym',st:'Wellness & fitness',t:'A boutique gym',p:'Premium cardio and strength equipment by tall windows, open early until late.',li:['Cardio and strength equipment','Open 6 am to 11 pm','Towels, water and lockers'],by:['SAL']},
- {s:3,x:.28,y:.56,l:'Personal training',st:'Wellness & fitness',t:'A trainer when you want one',p:'Book a personal trainer or a physio session in the app, for one visit or a full plan.',li:['Personal training plans','Physiotherapy and recovery','Progress tracked in the app'],by:['SAL']},
- {s:3,x:.6,y:.6,l:'Yoga studio',st:'Wellness & fitness',t:'The studio',p:'A quiet studio for yoga, pilates and stretching, with daily classes for residents.',li:['Yoga, pilates and mobility classes','Morning and evening timetable','Private sessions on request'],by:['SAL']},
- {s:3,x:.9,y:.6,l:'Sauna & steam',st:'Wellness & fitness',t:'Sauna and steam',p:'A warm-wood sauna and steam room to finish a workout or end the day.',li:['Sauna and steam room','Fresh towels and infused water','Book a slot in the app'],by:['SAL']},
- {s:4,x:.4,y:.76,l:'Co-working desks',st:'Co-working & meeting',t:'A desk downstairs',p:'Long oak tables and quiet lounge seating, with fast Wi-Fi and coffee all day.',li:['Open desks for every resident','Fast Wi-Fi and printing','Courier and business services'],by:['LIV Ventures','SAL']},
- {s:4,x:.82,y:.56,l:'Meeting room',st:'Co-working & meeting',t:'A meeting room for six',p:'A glass meeting room with a screen for calls and presentations, booked by the hour.',li:['Seats six, with a video-call screen','Book by the hour in the app','Coffee and catering on request'],by:['SAL']},
- {s:4,x:.2,y:.5,l:'Phone booths',st:'Co-working & meeting',t:'Quiet booths for calls',p:'Upholstered booths for private calls and focused work.',li:['Soundproofed phone booths','Power and lighting built in','Walk in, no booking needed'],by:['SAL']},
- {s:4,x:.06,y:.52,l:'Coffee bar',st:'Co-working & meeting',t:'Coffee on the floor',p:'A coffee bar with fresh espresso, tea and snacks for the working day.',li:['Espresso, tea and fresh juice','Snacks from the café and deli','Charged to your apartment'],by:['SAL']},
- {s:5,x:.5,y:.5,l:'Stage & piano',st:'Event hall',t:'A small stage, a grand piano',p:'Live music, talks and screenings for residents, curated every month.',li:['Concerts, talks and cinema nights','Monthly events calendar','RSVP in the SAL app'],by:['SAL']},
- {s:5,x:.3,y:.68,l:'Private events',st:'Event hall',t:'Your celebration, downstairs',p:'Book the hall for birthdays, engagements and gatherings, with catering from the kitchen.',li:['Seats around 50 guests','Catering by the Living Kitchen','Set-up and staff included'],by:['SAL','TCS']},
- {s:5,x:.89,y:.58,l:'Event bar',st:'Event hall',t:'The bar',p:'Fresh juices, mocktails and coffee served at every event.',li:['Mocktails and fresh juices','Coffee and desserts','Staffed for every event'],by:['SAL']},
- {s:6,x:.22,y:.72,l:'Play corner',st:'Day care',t:'Room to play',p:'Soft play and wooden climbing for little ones, designed to be safe and calm.',li:['Soft play and climbing','Age-appropriate toys','Cleaned and checked daily'],by:['SAL']},
- {s:6,x:.68,y:.76,l:'Activities',st:'Day care',t:'Learning through play',p:'Painting, music and stories led by trained nannies, every day.',li:['Daily activity programme','Trained, vetted nannies','Photos and updates in the app'],by:['SAL']},
- {s:6,x:.72,y:.53,l:'Reading corner',st:'Day care',t:'Story time',p:'A reading nook by the window, with books in English and Arabic.',li:['Books in English and Arabic','Story time every afternoon','Quiet time between activities'],by:['SAL']},
- {s:6,x:.33,y:.6,l:'Nap room',st:'Day care',t:'A quiet place to nap',p:'A calm nap room with small beds, watched over at all times.',li:['Small beds and fresh linen','Always supervised','Hourly or full-day booking'],by:['SAL']},
- {s:7,x:.2,y:.56,l:'Cooking studio',st:'The Living Kitchen',t:'Cook with the chefs',p:'Chef-led TCS cooking sessions for adults, kids and families at the marble island.',li:['TCS cooking sessions','Family and kids’ classes','Book a place in the app'],by:['TCS','SAL']},
- {s:7,x:.53,y:.52,l:'Delivery pass',st:'The Living Kitchen',t:'From the pass to your door',p:'Orders are plated and packed on the pass, then taken straight up by lift, hot and on time.',li:['Order now or schedule ahead','Allergies applied from your profile','Live tracking in the app'],by:['SAL','Roux']},
- {s:7,x:.72,y:.62,l:'Restaurant',st:'The Living Kitchen',t:'The residents’ restaurant',p:'A warm neighbourhood restaurant for breakfast, lunch and dinner, a lift ride from home.',li:['Daily menu and family favourites','Private chef for special evenings','Charged to your apartment'],by:['SAL','TCS']},
- {s:8,x:.73,y:.6,l:'App control',st:'Smart home',t:'Your home in the app',p:'Lights, climate, curtains and the door lock, from your phone or by voice.',li:['Scenes for morning, evening and away','Energy use for your apartment','Requests and bookings in one place'],by:['Roux']},
- {s:8,x:.41,y:.38,l:'Smart curtains & light',st:'Smart home',t:'Light that follows the day',p:'Motorised curtains and warm lighting that open with the sun and dim for the evening.',li:['Automatic curtains and lighting','Voice control in English and Arabic','Sensors that flag faults early'],by:['Roux']},
- {s:8,x:.2,y:.72,l:'Smart lock',st:'Smart home',t:'The door that knows who’s home',p:'The apartment opens with your phone or face; housekeeping and deliveries get timed access.',li:['Keyless entry','Timed access for services','Away mode in one tap'],by:['Roux','SAL']},
- {s:9,x:.36,y:.62,l:'In-apartment dining',st:'Housekeeping & dining',t:'Dinner, served at home',p:'A SAL server sets the table and serves the meal you ordered, or scheduled for tonight.',li:['Order now or schedule for later','Table set and served','Family meals and special occasions'],by:['SAL','TCS']},
- {s:9,x:.84,y:.75,l:'Housekeeping',st:'Housekeeping & dining',t:'Housekeeping on your routine',p:'Daily, twice weekly or weekly, booked and changed in the app.',li:['Fresh linen and a made bed','Laundry collected from the door','Plans you can change any time'],by:['SAL']},
- {s:10,x:.47,y:.77,l:'Welcome back',st:'Leaving & returning',t:'Welcome back, as you like it',p:'Your host meets you at the door, the fridge is stocked, and the home is set the way you left it.',li:['Host welcome on return','Home ready from your profile','Credits that carry to any SAL stay'],by:['SAL','Roux']},
- {s:10,x:.73,y:.4,l:'Away mode',st:'Leaving & returning',t:'Away mode',p:'While you travel, services pause, the home is checked and the plants are cared for.',li:['Services paused, nothing wasted','Home checked while you’re away','Owner rental programme on request'],by:['SAL']}];
+ {s:2,x:.56,y:.44,l:'The Living Kitchen',go:'kit'},
+ {s:2,x:.29,y:.5,l:'Elevator',go:'lift'},
+ {s:3,x:.2,y:.56,l:'Cooking studio',st:'The Living Kitchen',t:'Cook with the chefs',p:'Chef-led TCS cooking sessions for adults, kids and families at the marble island.',li:['TCS cooking sessions','Family and kids’ classes','Book a place in the app'],by:['TCS','SAL']},
+ {s:3,x:.53,y:.52,l:'Delivery pass',st:'The Living Kitchen',t:'From the pass to your door',p:'Orders are plated and packed on the pass, then taken straight up by lift, hot and on time.',li:['Order now or schedule ahead','Allergies applied from your profile','Live tracking in the app'],by:['SAL','Roux']},
+ {s:3,x:.72,y:.62,l:'Restaurant',st:'The Living Kitchen',t:'The residents’ restaurant',p:'A warm neighbourhood restaurant for breakfast, lunch and dinner, a lift ride from home.',li:['Daily menu and family favourites','Private chef for special evenings','Charged to your apartment'],by:['SAL','TCS']},
+ {s:4,x:.5,y:.58,l:'Call the elevator',go:'cabin',lift:1},
+ {s:6,x:.12,y:.55,l:'Wellness & fitness',go:'well'},
+ {s:6,x:.3,y:.6,l:'Day care',go:'day'},
+ {s:6,x:.385,y:.47,l:'Co-working',go:'cow'},
+ {s:6,x:.66,y:.6,l:'Community FoodBox',st:'Facilities floor',t:'Fresh food at any hour',p:'A FoodBox wall in the hallway, stocked with fresh meals, groceries and essentials, planned from what residents order.',li:['Fresh meals and groceries around the clock','Allergies from your profile applied','Weekly meal plans and family boxes'],by:['SAL','MRKT']},
+ {s:6,x:.9,y:.6,l:'Event hall',go:'evt'},
+ {s:7,x:.14,y:.74,l:'Gym',st:'Wellness & fitness',t:'A boutique gym',p:'Premium cardio and strength equipment by tall windows, open early until late.',li:['Cardio and strength equipment','Open 6 am to 11 pm','Towels, water and lockers'],by:['SAL']},
+ {s:7,x:.28,y:.56,l:'Personal training',st:'Wellness & fitness',t:'A trainer when you want one',p:'Book a personal trainer or a physio session in the app, for one visit or a full plan.',li:['Personal training plans','Physiotherapy and recovery','Progress tracked in the app'],by:['SAL']},
+ {s:7,x:.6,y:.6,l:'Yoga studio',st:'Wellness & fitness',t:'The studio',p:'A quiet studio for yoga, pilates and stretching, with daily classes for residents.',li:['Yoga, pilates and mobility classes','Morning and evening timetable','Private sessions on request'],by:['SAL']},
+ {s:7,x:.9,y:.6,l:'Sauna & steam',st:'Wellness & fitness',t:'Sauna and steam',p:'A warm-wood sauna and steam room to finish a workout or end the day.',li:['Sauna and steam room','Fresh towels and infused water','Book a slot in the app'],by:['SAL']},
+ {s:8,x:.22,y:.72,l:'Play corner',st:'Day care',t:'Room to play',p:'Soft play and wooden climbing for little ones, designed to be safe and calm.',li:['Soft play and climbing','Age-appropriate toys','Cleaned and checked daily'],by:['SAL']},
+ {s:8,x:.68,y:.76,l:'Activities',st:'Day care',t:'Learning through play',p:'Painting, music and stories led by trained nannies, every day.',li:['Daily activity programme','Trained, vetted nannies','Photos and updates in the app'],by:['SAL']},
+ {s:8,x:.72,y:.53,l:'Reading corner',st:'Day care',t:'Story time',p:'A reading nook by the window, with books in English and Arabic.',li:['Books in English and Arabic','Story time every afternoon','Quiet time between activities'],by:['SAL']},
+ {s:8,x:.33,y:.6,l:'Nap room',st:'Day care',t:'A quiet place to nap',p:'A calm nap room with small beds, watched over at all times.',li:['Small beds and fresh linen','Always supervised','Hourly or full-day booking'],by:['SAL']},
+ {s:9,x:.4,y:.76,l:'Co-working desks',st:'Co-working & meeting',t:'A desk downstairs',p:'Long oak tables and quiet lounge seating, with fast Wi-Fi and coffee all day.',li:['Open desks for every resident','Fast Wi-Fi and printing','Courier and business services'],by:['LIV Ventures','SAL']},
+ {s:9,x:.82,y:.56,l:'Meeting room',st:'Co-working & meeting',t:'A meeting room for six',p:'A glass meeting room with a screen for calls and presentations, booked by the hour.',li:['Seats six, with a video-call screen','Book by the hour in the app','Coffee and catering on request'],by:['SAL']},
+ {s:9,x:.2,y:.5,l:'Phone booths',st:'Co-working & meeting',t:'Quiet booths for calls',p:'Upholstered booths for private calls and focused work.',li:['Soundproofed phone booths','Power and lighting built in','Walk in, no booking needed'],by:['SAL']},
+ {s:9,x:.06,y:.52,l:'Coffee bar',st:'Co-working & meeting',t:'Coffee on the floor',p:'A coffee bar with fresh espresso, tea and snacks for the working day.',li:['Espresso, tea and fresh juice','Snacks from the café and deli','Charged to your apartment'],by:['SAL']},
+ {s:10,x:.5,y:.5,l:'Stage & piano',st:'Event hall',t:'A small stage, a grand piano',p:'Live music, talks and screenings for residents, curated every month.',li:['Concerts, talks and cinema nights','Monthly events calendar','RSVP in the SAL app'],by:['SAL']},
+ {s:10,x:.3,y:.68,l:'Private events',st:'Event hall',t:'Your celebration, downstairs',p:'Book the hall for birthdays, engagements and gatherings, with catering from the kitchen.',li:['Seats around 50 guests','Catering by the Living Kitchen','Set-up and staff included'],by:['SAL','TCS']},
+ {s:10,x:.89,y:.58,l:'Event bar',st:'Event hall',t:'The bar',p:'Fresh juices, mocktails and coffee served at every event.',li:['Mocktails and fresh juices','Coffee and desserts','Staffed for every event'],by:['SAL']},
+ {s:11,x:.66,y:.42,l:'Smart lock',st:'Apartment entrance',t:'The door that knows who’s home',p:'The apartment opens with your phone or your face; housekeeping and deliveries get timed access.',li:['Keyless entry by phone or face','Timed access for services and guests','A log of every entry in the app'],by:['Roux','SAL']},
+ {s:11,x:.75,y:.64,l:'Parcels & deliveries',st:'Apartment entrance',t:'Deliveries, left with care',p:'Parcels and groceries are brought up by the team and left at your door, or placed inside if you allow it.',li:['Parcels brought up from reception','Groceries placed in the fridge on request','A photo when it arrives'],by:['SAL']},
+ {s:11,x:.5,y:.52,l:'Step inside',go:'liv'},
+  {s:12,x:.38,y:.3,l:'Smart curtains & light',st:'Smart home',t:'Light that follows the day',p:'Motorised curtains and warm lighting that open with the sun and dim for the evening.',li:['Automatic curtains and lighting','Voice control in English and Arabic','Sensors that flag faults early'],by:['Roux']},
+ {s:12,x:.37,y:.66,l:'Voice & app control',st:'Smart home',t:'Your home by voice, wall panel or app',p:'Lights, climate, curtains and the door lock from the wall panel or the SAL app; or just ask, in English or Arabic.',li:['Scenes for morning, evening and away','Bookings and service requests by voice','Energy use for your apartment'],by:['Roux','SAL']},
+ {s:12,x:.8,y:.42,l:'Entertainment',st:'Smart home',t:'Screens and sound in every room',p:'Streaming, music and multi-room sound, set up and ready when you arrive.',li:['Streaming accounts ready on arrival','Multi-room music','Cinema scene in one tap'],by:['Roux']},
+ {s:12,x:.75,y:.84,l:'Robot cleaning',st:'Smart home',t:'Floors kept between visits',p:'A robot vacuum runs on schedule while you are out, between housekeeping visits.',li:['Runs while you are out','Scheduled in the app','Serviced by SAL'],by:['Roux','SAL']},
+ {s:12,x:.13,y:.58,l:'In-apartment dining',st:'Living room',t:'Dinner, served at home',p:'A SAL server sets the table and serves the meal you ordered, or scheduled for tonight.',li:['Order now or schedule for later','Table set and served','Family meals and special occasions'],by:['SAL','TCS']},
+ {s:13,x:.62,y:.52,l:'Services',st:'Bedroom',t:'Housekeeping, laundry and maintenance',p:'Book and change every in-home service in the SAL app, on your own routine.',li:['Housekeeping: daily, twice weekly or weekly','Fresh linen and a made bed','Laundry collected from your door and returned folded','Maintenance requests, with a technician on call','Timed access, so you don’t need to be home'],by:['SAL']},
+ {s:13,x:.03,y:.41,l:'Do not disturb',st:'Bedroom',t:'Privacy, one tap away',p:'A status light by the door tells the team when to come back, set from the app or the wall.',li:['Do not disturb or make up room','Set from the app or the wall','Services rescheduled automatically'],by:['Roux','SAL']},
+ {s:14,x:.14,y:.66,l:'Private terrace & pool',st:'Penthouses',t:'A terrace of your own',p:'A private terrace with a plunge pool and loungers, looking over the gardens.',li:['Plunge pool and sun loungers','Terrace dining on request','Pool cared for by SAL'],by:['SAL']},
+ {s:14,x:.82,y:.27,l:'Mezzanine library',st:'Penthouses',t:'A library above the living room',p:'A double-height living room with a mezzanine library up a curved stair.',li:['Double-height living','Mezzanine library and study','Shelves curated on request'],by:['SAL']},
+ {s:14,x:.6,y:.63,l:'Private chef dining',st:'Penthouses',t:'Dinner for eight, cooked at home',p:'A private chef from the Living Kitchen cooks and serves at your own table.',li:['Private chef on request','Menus planned with you','Service and clean-up included'],by:['SAL','TCS']},
+ {s:14,x:.34,y:.84,l:'Fireplace lounge',st:'Penthouses',t:'Evenings by the fire',p:'A fireplace lounge for winter evenings, lit and ready when you arrive.',li:['Fireplace lit on request','Evening scene in one tap','Turn-down service'],by:['Roux','SAL']},
+ {s:15,x:.9,y:.66,l:'Rooftop bar',st:'Rooftop lounge',t:'The rooftop bar',p:'Fresh juices, mocktails and coffee, served from sunset into the evening.',li:['Mocktails and fresh juices','Sunset service every day','Charged to your apartment'],by:['SAL']},
+ {s:15,x:.6,y:.6,l:'Rooftop dining',st:'Rooftop lounge',t:'Dinner under the sky',p:'Long tables for family dinners and gatherings, served by the Living Kitchen.',li:['Book a table in the app','Menus from the Living Kitchen','Private dinners for groups'],by:['SAL','TCS']},
+ {s:15,x:.22,y:.62,l:'Lounge',st:'Rooftop lounge',t:'A lounge for the whole building',p:'Deep sofas, lavender and olive trees, and the best view in the compound.',li:['Open to every resident','Monthly sunset gatherings','Heaters for winter evenings'],by:['SAL']},
+ {s:16,x:.5,y:.68,l:'Welcome back',st:'Leaving & returning',t:'Welcome back, as you like it',p:'Your host meets you at the door, the fridge is stocked, and the home is set the way you left it.',li:['Host welcome on return','Home ready from your profile','Credits that carry to any SAL stay'],by:['SAL','Roux']},
+ {s:16,x:.3,y:.32,l:'Away mode',st:'Leaving & returning',t:'Away mode',p:'While you travel, services pause, the home is checked and the plants are cared for.',li:['Services paused, nothing wasted','Home checked while you’re away','Owner rental programme on request'],by:['SAL']}];
+
 /* ---------- loader ---------- */
 const PRE=['img/world.jpg'].concat(SCN.map(s=>'img/'+s.img+'.jpg'));let got=0;
 PRE.forEach(u=>{const i=new Image();i.onload=i.onerror=()=>{got++;$('#lbar').style.transform='scaleX('+got/PRE.length+')';$('#lnum').textContent=got<PRE.length?'Preparing SAL Living · '+Math.round(got/PRE.length*100)+'%':'Welcome';if(got===PRE.length)setTimeout(()=>{$('#load').classList.add('done');place()},400)};i.src=u});
@@ -333,15 +382,15 @@ $('#dock').addEventListener('click',stopTour,true);
 const brig=$('#brig'),N=SCN.length;const NL=i=>i===0?'The building':SCN[i].st.replace('New Cairo · ','');
 const BB=SCN.map(s=>{const d=document.createElement('div');d.className='bb';d.style.backgroundImage='url(img/'+s.img+'.jpg)';$('#bv').insertBefore(d,brig);return d});
 const L=SCN.map((s,i)=>{const d=document.createElement('div');d.className='layer';d.innerHTML='<img src="img/'+s.img+'.jpg" alt="'+s.lvl+'" decoding="async">';brig.appendChild(d);return d});
-const SUBS={'Concierge':'nc_k3_concierge','Community FoodBox':'nc_k3_foodbox','Café & deli':'nc_k3_cafe','Cooking studio':'nc_kitchen_studio','Housekeeping':'nc_k7_housekeeping'};HS.forEach(h=>h.sub=SUBS[h.l]);
+const SUBS={'Reception & concierge':'nc_k3_concierge','Community FoodBox':'nc_k3_foodbox','Café & deli':'nc_k3_cafe','Cooking studio':'nc_kitchen_studio','Delivery pass':'nc_kitchen_pass','Restaurant':'nc_kitchen_restaurant'};HS.forEach(h=>h.sub=h.go?SCN[SI[h.go]].img:SUBS[h.l]);
 const bg=(k,z)=>{const h=HS[k];return h.sub?'background-image:url(img/'+h.sub+'.jpg);background-size:cover;background-position:center':'background-image:url(img/'+SCN[h.s].img+'.jpg);background-size:'+z+';background-position:'+(h.x*100)+'% '+(h.y*100)+'%'};
 HS.forEach((h,i)=>{const e=document.createElement('div');e.className='pin'+(h.x>.66?' left':'');e.style.left=h.x*100+'%';e.style.top=h.y*100+'%';
  e.innerHTML='<div class="pv"><i style="'+bg(i,'320%')+'"></i><div><b>'+h.t+'</b><span>Select to explore</span></div></div><button class="pb" aria-label="'+h.l+'"><span class="dot"></span><span class="lab">'+h.l+'</span></button>';
  e.querySelector('.pb').onclick=()=>openP(i);L[h.s].appendChild(e)});
-$('#caps').innerHTML=SCN.map((s,i)=>'<div class="cap"><button class="tg ctg" aria-label="Collapse or expand">–</button><div class="ct">'+NL(i)+'</div><div class="kick">'+s.st+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p><div class="ex">'+(s.end?'<button class="solid" data-act="world">← SAL Living world</button><button data-act="top">Fly again</button>':'')+HS.map((h,k)=>h.s===i?'<button data-h="'+k+'">'+h.l+'</button>':'').join('')+'</div></div>').join('');
+$('#caps').innerHTML=SCN.map((s,i)=>'<div class="cap"><button class="tg ctg" aria-label="Collapse or expand">–</button><div class="ct">'+NL(i)+'</div><div class="kick">'+s.st+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p><div class="ex">'+(s.end?'<button class="solid" data-act="world">← SAL Living world</button><button data-act="top">Fly again</button>':'')+HS.map((h,k)=>h.s===i?'<button data-h="'+k+'">'+h.l+'</button>':'').join('')+(s.nav||[]).map(n=>'<button class="nv" data-go="'+n[1]+'"'+(n[2]?' data-lift="1"':'')+'>'+n[0]+'</button>').join('')+'</div></div>').join('');
 const CAPS=[...document.querySelectorAll('.cap')];let capMin=false;
 document.querySelectorAll('.ctg').forEach(b=>b.onclick=()=>{capMin=!capMin;CAPS.forEach(c=>c.classList.toggle('min',capMin));$('#bv').classList.toggle('capmin',capMin);document.querySelectorAll('.ctg').forEach(x=>x.textContent=capMin?'+':'–');place()});
-document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{if(b.dataset.h)openP(+b.dataset.h);else if(b.dataset.act==='world')leave();else animateTo(0)});
+document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{if(b.dataset.go)goTo(b.dataset.go,!!b.dataset.lift);else if(b.dataset.h)openP(+b.dataset.h);else if(b.dataset.act==='world')leave();else animateTo(0)});
 $('#rail').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'"><span>'+NL(i)+'</span><i></i></button>').join('');
 $('#secL').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b>'+NL(i)+'</button>').join('');
 const SB=[...document.querySelectorAll('#secL button')];SB.forEach(b=>b.onclick=()=>{$('#secw').classList.remove('open');animateTo(+b.dataset.i)});
@@ -349,7 +398,7 @@ $('#secB').onclick=()=>{const o=$('#secw').classList.toggle('open');$('#secB').s
 const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=()=>animateTo(+b.dataset.i));
 let vw,vh,WL=[],HL=[],LX=[],TL=[];
 function layB(){vw=innerWidth;vh=innerHeight;const W=Math.max(vw,vh*AR),H=W/AR;
- L.forEach((d,i)=>{let lx=W>vw*1.15?cl(vw/2-SCN[i].fx*W,vw-W,0):(vw-W)/2;WL[i]=W;HL[i]=H;LX[i]=lx;TL[i]=(vh-H)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:TL[i]+'px'})});place()}
+ L.forEach((d,i)=>{let lx=W>vw*1.15?cl(vw/2-SCN[i].fx*W,vw-W,0):(vw-W)/2;WL[i]=W;HL[i]=H;LX[i]=lx;TL[i]=(vh-H)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:TL[i]+'px'})});FP.style.fontSize=(H*.0165)+'px';place()}
 function place(){CAPS.forEach((c,k)=>{c.style.left=c.style.top='';if(mob())return;const cw=c.offsetWidth,ch=c.offsetHeight;
  const pts=HS.filter(h=>h.s===k).map(h=>{const x=LX[k]+h.x*WL[k],y=TL[k]+h.y*HL[k],lw=h.l.length*7.4+64;return h.x>.66?[x-lw,y-24,x+24,y+24]:[x-24,y-24,x+lw,y+24]});
  const m=Math.max(vw*.035,20),C=[{left:m,top:vh-ch-80},{left:m,top:88},{left:vw-cw-200,top:88},{left:vw-cw-200,top:vh-ch-110},{left:m,top:(vh-ch)/2},{left:vw-cw-200,top:(vh-ch)/2},{left:(vw-cw)/2,top:88}];
@@ -387,7 +436,7 @@ function leave(){if(popOpen)closeP();mode='world';$('#bv').classList.add('off');
 $('#back').onclick=leave;$('#home').onclick=()=>{if(mode==='bld')leave()};
 /* pop-up */
 let popOpen=false,pc=0;const pop=$('#pop');
-function openP(i){if(!popOpen&&mode==='bld'&&FLY[HS[i].l]&&!anim){flyTo(i);return}showP(i)}
+function openP(i){if(HS[i].go){goTo(HS[i].go,!!HS[i].lift);return}if(!popOpen&&mode==='bld'&&FLY[HS[i].l]&&!anim){flyTo(i);return}showP(i)}
 function showP(i){pc=i;const h=HS[i];const im=$('#pI');im.style.cssText=bg(i,mob()?'300%':'250%');
  $('#pS').textContent=h.st;$('#pT').textContent=h.t;$('#pP').textContent=h.p;$('#pL').innerHTML=h.li.map(x=>'<li>'+x+'</li>').join('');$('#pB').innerHTML='<span>Delivered by</span>'+h.by.map(x=>'<b>'+x+'</b>').join('');
  $('#ppan').scrollTop=0;if(!popOpen){pop.classList.add('open');popOpen=true;setTimeout(()=>$('#pX').focus(),60)}}
@@ -399,7 +448,18 @@ function runClip(u,s,end){anim=-1;clipOn=false;let ok=false,fin=false;tvBox(s);
  const f=()=>{if(fin)return;fin=true;end(ok)};tv.onended=f;tv.onerror=f;const pr=tv.play();if(pr&&pr.catch)pr.catch(f);setTimeout(()=>{if(!ok)f()},4000)}
 function flyTo(i){const n=FLY[HS[i].l],s=HS[i].s;holdK=-1;$('#bv').classList.add('flying');
  runClip('vid/'+n+'.mp4',s,ok=>{if(!ok){$('#bv').classList.remove('flying');tv.classList.remove('on');anim=null;showP(i);return}flown={n,s};showP(i)})}
-$('#pX').onclick=closeP;$('#pbg').onclick=closeP;$('#pPrev').onclick=()=>openP((pc-1+HS.length)%HS.length);$('#pNext').onclick=()=>openP((pc+1)%HS.length);
+$('#pX').onclick=closeP;$('#pbg').onclick=closeP;const nxP=d=>{let k=pc;do{k=(k+d+HS.length)%HS.length}while(HS[k].go);openP(k)};$('#pPrev').onclick=()=>nxP(-1);$('#pNext').onclick=()=>nxP(1);
+/* elevator: doors close, floor changes, doors open */
+const LF=$('#lift');
+function goTo(id,lift){const k=SI[id];if(k==null)return;if(popOpen)closeP();if(anim){cancelAnimationFrame(anim);anim=null}const S=SCN[k];
+ LF.querySelector('b').innerHTML=lift?'<small>'+(S.fl?(S.fl==='R'?'Rooftop':S.fl==='G'?'Ground floor':'Floor '+S.fl):'Elevator')+'</small>'+S.lvl:'';
+ LF.className=(lift?'lift':'fade')+' on';anim=-1;
+ setTimeout(()=>{Q=k;fpSet(k);setTimeout(()=>{LF.className=lift?'lift':'fade';anim=null},lift?1000:120)},lift?800:480)}
+const FL=[['R','Rooftop','roof'],['4','Penthouses','ph'],['3','Apartments','apt'],['2','Apartments','apt'],['1','Facilities','hall'],['G','Lobby','lobby']];
+const FP=document.createElement('div');FP.className='fpan';
+FP.innerHTML='<div class="fpd"><i>▲</i><b id="fpD">G</b><span id="fpN">Lobby</span></div>'+FL.map(f=>'<button data-go="'+f[2]+'"><em>'+f[0]+'</em><span>'+f[1]+'</span></button>').join('')+'<div class="fpk">SAL · mobile key</div>';
+L[SI.cabin].appendChild(FP);FP.querySelectorAll('button').forEach(b=>b.onclick=()=>{FP.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));goTo(b.dataset.go,1)});
+window.SAL={SI,HS,jump:k=>{Q=k}};function fpSet(k){const f=SCN[k].fl;if(!f)return;$('#fpD').textContent=f;$('#fpN').textContent=SCN[k].lvl}
 /* frame loop */
 let mx=0,my=0,tmx=0,tmy=0,lastI=-1,T0=performance.now();
 addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5});
