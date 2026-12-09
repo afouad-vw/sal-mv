@@ -418,7 +418,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 <div id="bgw"></div><canvas id="land" style="display:none"></canvas><div class="glow"></div>
 
 <header class="top">
-  <div class="logo"><img src="logo/sal_light.png" alt="SAL Living"><span>Residents<b>Mountain View · New Cairo</b></span></div>
+  <div class="logo"><img src="logo/sal_light.png" alt="SAL Living"><span>Residents<b>Mountain View · Buildings</b></span></div>
   <div class="tr"><button class="pv" id="bDev"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg>Mobile view</button>
     <button class="cb" id="bMsg" aria-label="Messages"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="bd" id="nMsg">2</span></button>
     <button class="cb" id="bNot" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bd" id="nNot">4</span></button>
@@ -430,7 +430,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
   <div id="sats"></div>
 </main>
 
-<button class="me" id="bMe" aria-label="Your profile"><span class="av"><i>LM</i></span><div style="text-align:left"><b>Layla Mansour</b><small>Apartment 4.02 · New Cairo</small></div></button>
+<button class="me" id="bMe" aria-label="Your profile"><span class="av"><i>LM</i></span><div style="text-align:left"><b>Layla Mansour</b><small>Apartment 4.02 · Buildings</small></div></button>
 
 <button class="sos" id="bSos" aria-label="Emergency SOS">SOS</button>
 <div class="scrim" id="scrim"></div>
@@ -475,7 +475,9 @@ const IC={
  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
  cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>',
- phone:'<rect x="7" y="2" width="10" height="20" rx="3"/>'
+ phone:'<rect x="7" y="2" width="10" height="20" rx="3"/>',
+ chef:'<path d="M7 14a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 5a4 4 0 0 1 1 8v0"/><path d="M7 13v7h10v-7"/><path d="M7 17h10"/>',
+ bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'
 };
 const sv=k=>SV(IC[k]);
 function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),3000)}
@@ -602,7 +604,9 @@ const MODS=[
  {id:'kit',l:'Cloud Kitchen',ic:'kit'},
  {id:'cal',l:'Calendar',ic:'cal',n:2},
  {id:'key',l:'Mobile Key',ic:'key'},
- {id:'home',l:'Smart home',ic:'home'}];
+ {id:'home',l:'Smart home',ic:'home'},
+ {id:'chef',l:'Home chef',ic:'chef'},
+ {id:'shop',l:'SAL Shop',ic:'bag'}];
 $('#sats').innerHTML=MODS.map((m,i)=>'<button class="sat" data-m="'+m.id+'" style="transition-delay:'+(i*80)+'ms"><span class="c">'+sv(m.ic)+(m.n?'<span class="n">'+m.n+'</span>':'')+'</span><span class="l">'+m.l+'</span></button>').join('');
 orbCanvas($('#orb'),()=>setTimeout(()=>open('sal'),420));
 function layout(){const W=innerWidth,H=innerHeight,mob=W<640;const os=mob?Math.min(W*.62,260):Math.min(H*.44,W*.3,420);const ow=$('#orbw');$('#orb').style.width=$('#orb').style.height=os+'px';fit($('#orb'));
@@ -773,6 +777,82 @@ INIT.me=()=>{$$('#sb .sw').forEach(s=>s.onclick=()=>s.classList.toggle('on'));$$
 
 /* ---------- notifications & messages ---------- */
 const NOTS=[[1,'kit','Dinner is on the pass','Arriving at your door in 6 minutes','2 min'],[1,'key','Omar arrived','He used his guest key at the main entrance','18 min'],[1,'svc','Care booked your AC service','Filter due before it affects cooling · Mon 11:00','1 h'],[1,'cal','Jazz night is on Friday','You’re going · 86 residents','3 h'],[0,'svc','Laundry is being pressed','Back tomorrow by 12:00','Yesterday'],[0,'nav','North Coast · July','A sea-view 2-bed matching your search just opened','Yesterday']];
+/* ---------- unit types ---------- */
+const UNITS={bld:{n:'Apartment 4.02',t:'Buildings',me:'Apartment 4.02 · Buildings'},twin:{n:'Twin house 12B',t:'Units · Twin houses',me:'Twin house 12B · Units'},villa:{n:'Villa 7',t:'Vacation Units',me:'Villa 7 · Vacation Units'}};
+let UNIT='bld';
+const KEYSU={bld:KEYS,
+ twin:{apt:['Twin house 12B','Front door · garden gate','door','Face, phone or watch'],gar:['Garage','Garage door · driveway gate','bldg','Phone or car plate']},
+ villa:{apt:['Villa 7','Front door · roof terrace','door','Face, phone or watch'],pool:['Pool & beach club','Resort pool · beach club · kids’ club','gym','08:00–20:00 · included']}};
+const KEYS0=Object.assign({},KEYS);
+function setUnit(u){UNIT=u;const U=UNITS[u];$('.logo span b').textContent='Mountain View · '+U.t;$('#bMe small').textContent=U.me;
+ Object.keys(KEYS).forEach(k=>delete KEYS[k]);Object.assign(KEYS,u==='bld'?KEYS0:KEYSU[u]);
+ FMAP.key.t=u==='bld'?'Entrance · lift · your door, 4.02':'Your front door · '+U.n;FMAP.home.t='Your home · '+U.n;FMAP.kit.t=u==='bld'?'Ground floor · the Living Kitchen':'SAL’s kitchen partners · to your door';FMAP.cal.t=u==='bld'?'Floor 1 · co-working, event hall, wellness':'Your plans and what’s on nearby'};
+const UNIT_SW=()=>'<div class="box"><h4>Your SAL home</h4><p class="m">Switch to see how the app adapts to each type of home.</p><div class="g3" id="usw">'+[['bld','Buildings','Apartment 4.02','living'],['twin','Units','Twin house 12B','twin'],['villa','Vacation Units','Villa 7','villa']].map(x=>'<button class="card'+(x[0]===UNIT?' sel':'')+'" data-u="'+x[0]+'" style="text-align:left;padding:0"><div class="im" style="height:110px;background-image:url(img/'+x[3]+'.jpg)"><span class="tag'+(x[0]===UNIT?' g':'')+'">'+(x[0]===UNIT?'✓ Current':x[1])+'</span></div><div class="bd2"><b>'+x[2]+'</b><small>'+x[1]+'</small></div></button>').join('')+'</div></div>';
+/* profile: home switcher on top */
+{const rm=R.me,im=INIT.me;R.me=a=>rm(a).replace('Apartment 4.02 · New Cairo',UNITS[UNIT].me).replace('<div class="tabs">',UNIT_SW()+'<div class="tabs">');
+ INIT.me=a=>{im&&im(a);$$('#usw [data-u]').forEach(b=>b.onclick=()=>{setUnit(b.dataset.u);toast('Now viewing as '+UNITS[UNIT].n);open('me')})}}
+/* kitchen: units order from partners */
+{const rk=R.kit,po=PANE.orders;const fx=s=>UNIT==='bld'?s:s.split('Chef-made meals from the Living Kitchen, delivered to your table.').join('Chef-made meals from SAL’s kitchen partners, delivered to your door.').split('come up from the Living Kitchen in about 30 minutes').join('arrive at your door in about 40 minutes').split('On the pass').join('Packed').split('In the lift').join('On the way');
+ R.kit=a=>fx(rk(a));PANE.orders=()=>{po();const l=$('#ordl');if(l)l.innerHTML=fx(l.innerHTML)}}
+/* calendar: building rooms only in Buildings */
+{const ic=INIT.cal;INIT.cal=a=>{ic(a);if(UNIT!=='bld')$$('#sb .tabs button').forEach(b=>{if(['rooms','hall'].includes(b.dataset.t))b.style.display='none'})};
+ const rc=R.cal;R.cal=a=>{const s=rc(a);return UNIT==='bld'?s:s.replace('Your plans, the building’s rooms, and what’s on nearby.',UNIT==='villa'?'Your plans, and what’s on at the resort and the beach.':'Your plans, and what’s on in the community.')}}
+/* services: garden & pool care for houses and villas */
+{const rs=R.svc,is=INIT.svc;R.svc=a=>{let s=rs(a);if(UNIT==='bld')return s;
+ s=s.replace('<button data-t="mt">Maintenance</button>','<button data-t="mt">Maintenance</button><button data-t="gp">Garden & pool</button>');
+ return s+pane('gp','<div class="g2"><div class="box"><h4>Garden & pool care</h4><p class="m">Gardeners and pool technicians on a set schedule.</p>'+[['Garden care','Weekly · Mondays 08:00','on'],['Pool cleaning','Twice a week · Sun & Wed','on'],['Hedge & tree trim','Monthly',''],['Pest control','Every 3 months','']].map(x=>'<div class="li"><div class="sp"><b>'+x[0]+'</b><small>'+x[1]+'</small></div><button class="sw '+x[2]+'" aria-label="'+x[0]+'"></button></div>').join('')+'</div><div class="box"><h4>Water & chemicals</h4><p class="m">Pool sensors report to Haven.</p><div class="li"><div class="sp"><b>pH 7.4</b><small>Balanced</small></div><span class="tag l">Good</span></div><div class="li"><div class="sp"><b>Chlorine 1.8 ppm</b><small>Checked 2 hours ago</small></div><span class="tag l">Good</span></div>'+aiNote('<b>Care:</b> the pool is due a filter clean before the weekend. Shall I book it for Thursday morning?<div class="row mt"><button class="btn" id="gpk">Book Thursday 09:00</button></div>')+'</div></div>')};
+ INIT.svc=a=>{is(a);const b=$('#gpk');if(b)b.onclick=()=>toast('Pool filter clean · Thursday 09:00');$$('#sb [data-t="gp"] .sw').forEach(s=>s.onclick=()=>s.classList.toggle('on'))}}
+/* explore: homes by type */
+{const map={'North Coast':'Vacation Units','Sheikh Zayed':'Units','New Cairo':'Buildings'};Object.values(HOMES).forEach(L=>L.forEach(h=>h.loc=map[h.loc]||h.loc));
+ Object.assign(HOMES.short[0],{n:'Sea-view villa',img:'villa',sz:'210 m²',bed:3,ba:3,sal:'A villa with a roof terrace, five minutes from the beach club.'});Object.assign(HOMES.short[2],{n:'Twin house with pool',img:'twin',tag:'Garden & pool'});
+ Object.assign(HOMES.buy[1],{n:'Vacation villa',img:'vroof'});Object.assign(HOMES.buy[2],{n:'Twin house',img:'twgarden',tag:'Garden & pool'});Object.assign(HOMES.long[2],{n:'1-bed apartment',tag:'Furnished'});
+ const rn=R.nav;R.nav=a=>{let s=rn(a);Object.keys(map).forEach(k=>{s=s.split('data-l="'+k+'"').join('data-l="'+map[k]+'"').split('<b>'+k+'</b>').join('<b>'+map[k]+'</b>').split('>'+k+'</button>').join('>'+map[k]+'</button>')});return s.replace('across SAL buildings in Mountain View communities','in SAL buildings, homes across the compound and vacation units')}}
+
+/* ---------- home chef ---------- */
+META.chef=['Home chef','chef'];META.shop=['SAL Shop','bag'];
+const CHM=[['Egyptian family feast','Molokhia, vine leaves, grilled kofta, om ali',1450,'hchef_g'],['Mediterranean seafood','Grilled prawns, sea bass, mezze, lemon tart',1850,'hchef_v'],['Chef’s tasting menu','Five plated courses, served at your table',2400,'hchef']];
+const CHW={bld:['Dining room','Kitchen island'],twin:['Garden grill','Dining room','Kitchen island'],villa:['Roof terrace','Garden','Dining room']};
+let chefOn=false,chSel=1,chG=6;
+R.chef=()=>'<h2>A SAL chef, at your home</h2><p class="sub">The chef brings the tools, tableware and fresh ingredients, cooks and serves at your table, and leaves the kitchen spotless.</p>'+tabs([['cbk','Book a chef'],['cmy','My bookings'],['ckt','What the chef brings']])+
+ pane('cbk',aiNote('<b>Chef:</b> for '+UNITS[UNIT].n+', the '+(UNIT==='villa'?'seafood menu on the roof terrace at sunset':UNIT==='twin'?'family feast at your garden grill':'tasting menu at your dining table')+' works best. Your family’s nut allergy is applied to every menu.')+
+  '<h4 class="mt" style="margin-bottom:10px">Choose a menu</h4><div class="g3" id="chm">'+CHM.map((m,i)=>'<button class="card" data-i="'+i+'" style="text-align:left;padding:0"><div class="im" style="height:130px;background-image:url(img/'+m[3]+'.jpg)"><span class="tag">EGP '+m[2].toLocaleString()+' / guest</span></div><div class="bd2"><b>'+m[0]+'</b><small>'+m[1]+'</small></div></button>').join('')+'</div>'+
+  '<div class="g2 mt"><div class="box"><h4>When and where</h4><div class="g2"><label class="fld"><span>Date</span><input class="inp" type="date" value="2026-12-11"></label><label class="fld"><span>Guests</span><div class="stp" id="chg"><button>−</button><b>'+chG+'</b><button>+</button></div></label></div><p class="m" style="margin:12px 0 8px">Time</p><div class="slots" id="cht">'+['13:00','18:00','19:30','21:00'].map((s,i)=>'<button class="'+(i===2?'on':'')+'">'+s+'</button>').join('')+'</div><p class="m" style="margin:14px 0 8px">Where</p><div class="chips" id="chw">'+CHW[UNIT].map((w,i)=>'<button class="chip'+(i?'':' on')+'">'+w+'</button>').join('')+'</div></div>'+
+  '<div class="box"><h4>Included</h4>'+[['Chef and a server','Cooking, plating and table service'],['Tools and equipment','The chef’s own knives, pans and tools'],['Tableware and linen','Porcelain, glassware, napkins and candles'],['Fresh ingredients','Bought the same day for your menu'],['Clean-up','Kitchen and table left spotless']].map(x=>'<div class="li" style="padding:8px 0"><div class="ic2" style="color:var(--gold)">'+sv('check')+'</div><div class="sp"><b style="font-weight:500">'+x[0]+'</b><small>'+x[1]+'</small></div></div>').join('')+'<div class="row mt"><div class="price sp" id="chtot"></div><button class="btn gr" id="chb">Book the chef</button></div></div></div>',1)+
+ pane('cmy','<div id="chl"></div>')+
+ pane('ckt','<div class="g2"><div class="box" style="padding:0;overflow:hidden"><div style="height:300px;background:url(img/chefkit.jpg) center/cover"></div></div><div class="box"><h4>The SAL chef’s kit</h4><p class="m">Everything arrives with the chef, packed and checked.</p>'+[['Knife roll','Chef’s knives, tweezers, spatulas, grater'],['Apron and linen','SAL apron, napkins and table runners'],['Tableware','White porcelain, glassware, a brass pepper mill'],['Ingredients','Fresh fish, seafood, vegetables, herbs, cheese, oils'],['Cool bag','Keeps everything fresh on the way'],['Menu card','Printed for your evening']].map(x=>'<div class="li" style="padding:8px 0"><div class="sp"><b style="font-weight:500">'+x[0]+'</b><small>'+x[1]+'</small></div></div>').join('')+'</div></div>');
+INIT.chef=a=>{const tot=()=>{$('#chtot').innerHTML='EGP '+(CHM[chSel][2]*chG).toLocaleString()+' <small class="mute">· '+chG+' guests</small>'};
+ const pick=i=>{chSel=i;$$('#chm .card').forEach((c,k)=>{c.style.outline=k===i?'2px solid var(--gold)':'none'})};pick(chSel);$$('#chm .card').forEach(c=>c.onclick=()=>{pick(+c.dataset.i);tot()});
+ const [m,p]=$$('#chg button'),b=$('#chg b');m.onclick=()=>{chG=Math.max(2,chG-1);b.textContent=chG;tot()};p.onclick=()=>{chG=Math.min(20,chG+1);b.textContent=chG;tot()};tot();
+ ['#cht','#chw'].forEach(sel=>$$(sel+' button').forEach(x=>x.onclick=()=>$$(sel+' button').forEach(y=>y.classList.toggle('on',y===x))));
+ $('#chb').onclick=()=>{chefOn={m:CHM[chSel][0],g:chG,t:$('#cht .on').textContent,w:$('#chw .on').textContent};toast('Chef booked · '+chefOn.m);tabTo('cmy')};
+ if(a==='fromSal'){chefOn={m:CHM[1][0],g:6,t:'19:30',w:CHW[UNIT][0]};tabTo('cmy')}};
+PANE.cmy=()=>{const l=$('#chl');if(!l)return;l.innerHTML=(chefOn?'<div class="box"><div class="row"><div class="sp"><h4>Friday · '+chefOn.m+'</h4><p class="m" style="margin:0">'+chefOn.g+' guests · '+chefOn.t+' · '+chefOn.w+' · Chef Youssef</p></div><span class="tag l">Confirmed</span></div><div class="track" id="ctk">'+['Confirmed','Shopping fresh','On the way','Cooking','Served','Cleaned up'].map(s=>'<div><i></i>'+s+'</div>').join('')+'</div><p class="note" style="margin-top:12px">Your host gives the chef timed access to the kitchen. Allergies: nuts (Adam).</p></div>':'<div class="empty">No chef booked yet.</div>')+
+ '<div class="box"><h4>Earlier</h4><div class="li"><div class="sp"><b>Egyptian family feast</b><small>12 guests · Eid lunch · 2 Nov</small></div><span class="tag">Rated 5★</span></div></div>';
+ if(chefOn){const el=$$('#ctk div');let k=0;clearInterval(PANE.ct);PANE.ct=setInterval(()=>{if(!document.body.contains(el[0]))return clearInterval(PANE.ct);el.forEach((e,i)=>{e.className=i<k?'d':i===k?'n':''});if(k++>=2)clearInterval(PANE.ct)},1100)}};
+
+/* ---------- SAL shop ---------- */
+const PRD=[['Cotton pajama set','Cream or sand · all sizes',2400,'p_pajama'],['Waffle bathrobe','The robe from every SAL home',2900,'p_robe'],['Towel set','Bath, hand and face towels',1650,'p_towel'],['Cushion pair','Cream and navy, piped edge',1200,'p_cushion'],['Laundry bag','Canvas, drawstring',450,'p_bag'],['Slippers','Soft cotton, one size',380,'p_slipper'],['Scented candle','Fig and cedar · 40 hours',650,'p_candle']];
+const GFT=[['Welcome home','Robe, slippers and candle',3600,'shoproom'],['Good sleep','Pajamas and a cushion pair',3300,'p_pajama'],['Summer stay','Two towel sets and a laundry bag',3400,'p_towel']];
+let bag={},shopOn=false;
+R.shop=()=>'<h2>SAL home collection</h2><p class="sub">The pieces from your SAL home, to keep or to give. Delivered to your door, gift-wrapped on request.</p>'+tabs([['sco','Collection'],['sgf','Gift sets'],['sor','My orders']])+
+ pane('sco','<div style="height:200px;border-radius:18px;background:url(img/shop.jpg) center/cover;margin-bottom:16px"></div><div class="g3">'+PRD.map((p,i)=>'<div class="card"><div class="im" style="height:170px;background-image:url(img/'+p[3]+'.jpg)"></div><div class="bd2"><b>'+p[0]+'</b><small>'+p[1]+'</small><div class="row" style="margin-top:8px"><div class="price sp" style="font-size:15px">EGP '+p[2].toLocaleString()+'</div><div class="stp" data-i="'+i+'"><button>−</button><b>0</b><button>+</button></div></div></div></div>').join('')+'</div>'+
+  '<div class="cart" id="sbag"><div class="sp"><b id="sbq"></b><div style="font-size:12.5px;opacity:.7">Delivered tomorrow · free for residents</div></div><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="sgw"> Gift wrap</label><button class="btn" id="sbo">Order</button></div>',1)+
+ pane('sgf','<div class="g3">'+GFT.map((g,i)=>'<div class="card"><div class="im" style="height:160px;background-image:url(img/'+g[3]+'.jpg)"><span class="tag g">Gift set</span></div><div class="bd2"><b>'+g[0]+'</b><small>'+g[1]+'</small><div class="row" style="margin-top:8px"><div class="price sp" style="font-size:15px">EGP '+g[2].toLocaleString()+'</div><button class="btn gh sg" data-i="'+i+'">Send as a gift</button></div></div></div>').join('')+'</div>'+aiNote('<b>Sal:</b> Omar’s birthday is on the 14th. The Welcome home set is a favourite with new residents; I can deliver it to his door with your note.'))+
+ pane('sor','<div id="sol"></div>');
+INIT.shop=a=>{bag={};if(a==='fromSal')bag={1:2};const u=()=>{let q=0,s=0;for(const i in bag){q+=bag[i];s+=bag[i]*PRD[i][2]}$('#sbag').classList.toggle('on',q>0);$('#sbq').textContent=q+' item'+(q>1?'s':'')+' · EGP '+s.toLocaleString();$$('#sb [data-t="sco"] .stp').forEach(x=>x.querySelector('b').textContent=bag[x.dataset.i]||0)};
+ $$('#sb [data-t="sco"] .stp').forEach(x=>{const i=+x.dataset.i,[m,p]=$$('button',x);m.onclick=()=>{bag[i]=Math.max(0,(bag[i]||0)-1);u()};p.onclick=()=>{bag[i]=(bag[i]||0)+1;u()}});u();
+ $('#sbo').onclick=()=>{shopOn=Object.keys(bag).filter(i=>bag[i]).map(i=>bag[i]+' × '+PRD[i][0]).join(', ');bag={};u();toast('Order placed · delivered tomorrow');tabTo('sor')};
+ $$('.sg').forEach(b=>b.onclick=()=>{shopOn='Gift · '+GFT[+b.dataset.i][0]+' set, to Omar';toast('Gift on its way to Omar');tabTo('sor')});if(a==='fromSal')u()};
+PANE.sor=()=>{const l=$('#sol');if(!l)return;l.innerHTML=(shopOn?'<div class="box"><div class="row"><div class="sp"><h4>Tomorrow</h4><p class="m" style="margin:0">'+shopOn+'</p></div><span class="tag l">Packed</span></div><div class="track">'+['Ordered','Packed','Out for delivery','At your door'].map((s,i)=>'<div class="'+(i<1?'d':i===1?'n':'')+'"><i></i>'+s+'</div>').join('')+'</div></div>':'')+'<div class="box"><h4>Earlier</h4><div class="li"><div class="sp"><b>2 × Waffle bathrobe</b><small>Delivered · 18 Nov</small></div><span class="tag">Delivered</span></div></div>'};
+
+
+{const rk=R.key;const KL={twin:[['apt','House'],['gar','Garage']],villa:[['apt','Villa'],['pool','Pool & beach club']]};R.key=a=>{let s=rk(a);if(UNIT==='bld')return s;const i=s.indexOf('<div class="tabs">'),j=s.indexOf('</div>',i)+6;s=s.slice(0,i)+tabs(KL[UNIT])+s.slice(j);
+ return s.replace('One key for the building, your home and every shared space.',UNIT==='villa'?'One key for your villa and the resort’s pool and beach club.':'One key for your house, garage and garden gate.')}}
+/* Sal knows the new services */
+SC.splice(1,0,{q:'Book a chef for Friday dinner, 6 guests',qa:'احجز شيف لعشاء الجمعة لـ ٦ أشخاص',k:['chef','شيف'],a:'Chef Youssef is free on Friday. I’ve booked the Mediterranean seafood menu for six at 7:30, nut-free for Adam. He brings everything and cleans up after.',aa:'الشيف يوسف فاضي يوم الجمعة. حجزت منيو المأكولات البحرية لستة أشخاص الساعة ٧:٣٠.',ag:['Sal','Chef'],act:['Home chef · Friday 19:30','Mediterranean seafood · 6 guests','chef','cmy']});
+SC.push({q:'Order two SAL bathrobes',qa:'اطلب ٢ روب من سال',k:['robe','pajama','towel','shop','collection','روب'],a:'Two waffle bathrobes are in your bag, EGP 5,800, delivered tomorrow. Shall I gift-wrap one?',aa:'روبين في السلة، هيوصلوا بكرة.',ag:['Sal','Bookings'],act:['SAL Shop · 2 × waffle bathrobe','EGP 5,800 · delivered tomorrow','shop','sco']});
+FMAP.chef={mine:1,t:'A SAL chef, cooking at your home'};FMAP.shop={mine:1,t:'The SAL home collection'};
+
 function closePops(){$$('.pop').forEach(p=>p.classList.remove('on'))}
 function popTog(id){const p=$(id),on=!p.classList.contains('on');closePops();if(on){p.classList.add('on')}}
 function notR(){$('#pNot').innerHTML='<div class="ph"><h3>Notifications</h3><button class="chip" id="mar">Mark all read</button></div><div class="pb"><div class="note" style="margin:4px 0">Today</div>'+NOTS.map((n,i)=>(i===4?'<div class="note" style="margin:10px 0 4px">Earlier</div>':'')+'<div class="nt'+(n[0]?' un':'')+'" data-m="'+n[1]+'" style="cursor:pointer"><div class="dot">'+sv(MODS.find(m=>m.id===n[1]).ic)+'</div><div><b style="font-weight:600">'+n[2]+'</b><div class="mute">'+n[3]+'</div><small>'+n[4]+'</small></div></div>').join('')+'</div>';
