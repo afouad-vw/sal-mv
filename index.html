@@ -438,6 +438,30 @@ const ADD=[
  ['vu_kclub',.85,.72,{l:'Sandpit',t:'The sandpit',p:'A shaded sandpit with buckets and spades.',li:['Shaded play','Buckets and spades','Cleaned daily'],by:['SAL']}],
  ['vu_kclub',.45,.62,{l:'Counsellors',t:'Trained SAL counsellors',p:'Friendly, trained counsellors run the club, with updates and photos in the app.',li:['Trained and vetted counsellors','Daily programme','Photos and updates in the app'],by:['SAL']}]];
 ADD.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
+/* ---- outside buttons: home chef and collection on the image, plus services and smart home ---- */
+{const G=(id,l,to,x,y)=>{const S=SCN[SI[id]];S.go=(S.go||[]).filter(n=>n.to!==to);S.go.push({l,to,x,y,t:'in'})};
+ [['din','chef',.56,.74],['ph','chef',.55,.74],['roof','chef',.62,.72],['ua_din','ua_chef',.56,.74],['tw_din','tw_chef',.6,.78],['tw_gar','tw_chef',.65,.66],['vu_liv','vu_chef',.46,.54],['vu_gar','vu_chef',.6,.66],['vu_roof','vu_chef',.6,.86]].forEach(a=>G(a[0],'Home chef',a[1],a[2],a[3]));
+ [['bed','shop',.68,.82],['liv','shop',.5,.6],['ph','shop',.3,.78],['ua_bed','ua_shop',.68,.82],['ua_liv','ua_shop',.5,.6],['tw_bed','tw_shop',.67,.86],['tw_liv','tw_shop',.42,.66],['vu_bed','vu_shop',.3,.86],['vu_kids','vu_shop',.78,.82],['vu_liv','vu_shop',.4,.66]].forEach(a=>G(a[0],'SAL home collection',a[1],a[2],a[3]))}
+{const HK={l:'Housekeeping',t:'Housekeeping on your routine',p:'Daily, twice weekly or weekly visits with fresh linen and a made bed, booked and changed in the SAL app.',li:['Daily, twice weekly or weekly','Fresh linen and towels','Timed access, so you don’t need to be home'],by:['SAL']},
+ LD={l:'Laundry',t:'Laundry, collected and returned',p:'Leave the bag at the door; laundry and dry cleaning come back washed, pressed and folded.',li:['Pick-up from your door','Wash, press and dry cleaning','Returned folded within 24 hours'],by:['SAL']},
+ MT={l:'Maintenance',t:'Something not working?',p:'Report it to Sal in a sentence or a photo; a technician is booked at a time that suits you.',li:['AC, plumbing, electrical and appliances','Technician on call, same-day for urgent jobs','Tracked in the SAL app'],by:['SAL','Roux']},
+ VC={l:'Voice & app control',t:'Your home by voice, wall panel or app',p:'Lights, climate, curtains and the door lock from the wall panel or the SAL app; or just ask, in English or Arabic.',li:['Scenes for morning, evening and away','Bookings and service requests by voice','Energy use for your home'],by:['Roux','SAL']},
+ SL={l:'Smart lock',t:'The door that knows who’s home',p:'The front door opens with your phone or your face; housekeeping, the chef and deliveries get timed access.',li:['Keyless entry by phone or face','Timed access for services and guests','A log of every entry in the app'],by:['Roux','SAL']},
+ CL={l:'Climate & curtains',t:'The right temperature, the right light',p:'Climate, fans and curtains that follow the sun and learn how you like each room.',li:['Learns your preferred temperature','Curtains on schedule or by voice','Eco mode when the room is empty'],by:['Roux']},
+ DN={l:'Dinner scene',t:'Set the table mood in one tap',p:'A dinner scene dims the lights, closes the curtains and starts soft music.',li:['Dinner scene on the wall panel','Or ask Sal by voice','Custom scenes in the app'],by:['Roux']},
+ OUT={l:'Outdoor lights & irrigation',t:'A garden that looks after itself',p:'Garden lights come on at sunset and irrigation runs at night, both controlled from the SAL app.',li:['Lights on at sunset','Smart irrigation by weather','Pool pump and lights on a schedule'],by:['Roux','SAL']},
+ KD={l:'Night light & monitor',t:'Sleep easy, little ones',p:'Soft night lights and a room monitor that sends quiet alerts to your phone.',li:['Night lights on a timer','Room monitor with alerts','Temperature kept just right'],by:['Roux']},
+ MU={l:'Lights & music',t:'Sunset, set in one tap',p:'String lights, music and the outdoor heater from the app or by voice.',li:['Sunset scene in one tap','Outdoor speakers','Heater for cooler evenings'],by:['Roux']};
+ for(let k=HS.length-1;k>=0;k--)if(HS[k].l==='Services'&&['bed','ua_bed','tw_bed','vu_bed'].includes(SCN[HS[k].s].id))HS.splice(k,1);
+ const A=[['bed',.62,.52,HK],['bed',.07,.8,LD],['ua_bed',.62,.52,HK],['ua_bed',.07,.8,LD],['tw_bed',.64,.48,HK],['tw_bed',.04,.82,LD],['vu_bed',.68,.62,HK],['vu_bed',.9,.8,LD],
+  ['liv',.62,.84,HK],['ua_liv',.62,.84,HK],['tw_liv',.52,.84,HK],['vu_liv',.66,.78,HK],['vu_hall',.5,.92,HK],
+  ['kitc',.08,.56,MT],['ua_kitc',.08,.56,MT],['tw_kit',.94,.62,MT],['vu_kit',.64,.44,MT],['apt',.4,.8,MT],['ua_apt',.4,.8,MT],
+  ['tw_hall',.2,.55,SL],['vu_arr',.42,.6,SL],['vu_hall',.42,.4,SL],
+  ['tw_din',.48,.2,DN],['vu_liv',.22,.48,VC],['vu_liv',.5,.1,CL],['vu_land',.73,.33,VC],['vu_bed',.89,.42,CL],['vu_kids',.72,.4,KD],['vu_roof',.5,.25,MU],['vu_gar',.55,.4,OUT],['tw_gar',.75,.33,OUT],['tw_bed',.72,.25,CL],['tw_bed',.02,.42,VC],['vu_kit',.2,.62,VC]];
+ A.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
+ /* apartment arrival (Units) */
+ HS.filter(h=>h.s===SI.arr).forEach(h=>{const q={'Welcome host':[.375,.57],'Biometric & mobile key':[.315,.715],'24/7 security':[.74,.66]}[h.l];if(q)HS.push(Object.assign({},h,{s:SI.ua_arr,x:q[0],y:q[1]}))})}
+
 
 /* ---------- loader ---------- */
 const PRE=['img/world.jpg'].concat(SCN.filter(s=>s.pl==='nc').map(s=>'img/'+s.img+'.jpg'));let got=0;
@@ -825,5 +849,5 @@ try{if(location.hash)history.replaceState(null,'',location.pathname)}catch(e){}
 <div id="uch" role="dialog" aria-label="Choose a unit type"><button id="uchx" aria-label="Close">×</button><div class="uw"><div class="kick">SAL Living · Units</div><h2>Choose a home.</h2><p class="ul">Separate homes across the compound, each with SAL design, smart-home features and service, and the SAL platform to run it.</p>
 <div class="ug"><button class="uc" data-e="ua_ext"><div class="ui" data-img="img/sz_exterior.jpg"></div><div class="ut"><b>Apartments</b><span>Apartments in Mountain View buildings, with the same SAL experience as the hotel-apartment buildings inside every home.</span><em>View the apartments →</em></div></button>
 <button class="uc" data-e="tw_ext"><div class="ui" data-img="img/tw_exterior.jpg"></div><div class="ut"><b>Twin houses</b><span>Homes with their own garden and pool, the SAL design throughout, and a SAL chef for garden dinners.</span><em>View the twin houses →</em></div></button></div></div></div>
-</body>
+<style>.pin.dn .pv{bottom:auto;top:36px}</style><script>{addEventListener('pointerover',e=>{const pin=e.target.closest&&e.target.closest('.pin');if(!pin)return;const pv=pin.querySelector('.pv');if(!pv)return;pv.style.translate='0px';const r=pin.getBoundingClientRect();pin.classList.toggle('dn',r.top<260);requestAnimationFrame(()=>{const q=pv.getBoundingClientRect();let dx=0;if(q.left<12)dx=12-q.left;else if(q.right>innerWidth-12)dx=innerWidth-12-q.right;let dy=0;if(pin.classList.contains('dn')&&q.bottom>innerHeight-12){pin.classList.remove('dn')}pv.style.translate=dx+'px'})},true)}</script></body>
 </html>
