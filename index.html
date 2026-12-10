@@ -309,7 +309,7 @@ SCN.push(
  {id:'tw_shop',pl:'tw',img:'merch_room',lvl:'SAL home collection',st:'Twin house · SAL home collection',t:'The SAL feeling, to keep.',p:SHOP_P,fx:.45,bk:['Bedroom','tw_bed']},
  /* Vacation Units */
  {id:'vu_ext',pl:'vu',img:'vu_exterior',lvl:'The villa',st:'Vacation Units · North Coast',t:'A summer home by the sea, run like a resort.',p:'Whitewashed vacation villas with gardens and roof terraces, looked after by SAL, with a pool, a beach club and a kids’ club nearby.',fx:.5,clr:[[.29,.82,.1,.16]],go:[{l:'Enter',to:'vu_arr',x:.5,y:.62,t:'in'}]},
- {id:'vu_arr',pl:'vu',img:'vu_arrival',lvl:'Arrival',st:'Vacation Units · Arrival',t:'Welcomed at the door, ready for the beach.',p:'A SAL host meets you on arrival, and the mobile key opens the villa for the whole stay.',fx:.5,clr:[[.13,.75,.18,.3]],go:[{l:'Enter the villa',to:'vu_hall',x:.5,y:.42,t:'in'}],bk:['Outside','vu_ext']},
+ {id:'vu_arr',pl:'vu',img:'vu_arrival',lvl:'Arrival',st:'Vacation Units · Arrival',t:'Welcomed at the door, ready for the beach.',p:'A SAL host meets you on arrival, and the mobile key opens the villa for the whole stay.',fx:.5,clr:[[.13,.75,.18,.3]],go:[{l:'Enter the villa',to:'vu_hall',x:.44,y:.6,t:'in'}],bk:['Outside','vu_ext']},
  {id:'vu_hall',pl:'vu',img:'vu_hall',lvl:'Hallway',st:'Villa · Hallway',t:'A hallway built for beach days.',p:'Hooks for towels and hats, a bench for beach bags, and arches to the living room, the kitchen and the stairs.',fx:.5,go:[{l:'Living & dining',to:'vu_liv',x:.15,y:.55,t:'in'},{l:'Kitchen',to:'vu_kit',x:.95,y:.6,t:'in'},{l:'Upstairs',to:'vu_land',x:.72,y:.45,t:'in'}],bk:['Arrival','vu_arr']},
  {id:'vu_liv',pl:'vu',img:'vu_living',lvl:'Living & dining',st:'Villa · Living & dining',t:'Room for the whole family, and the sea beyond.',p:'A big living room with a full lounge and TV, a long table for family dinners, and doors onto the terrace and garden.',fx:.5,go:[{l:'Garden & terrace',to:'vu_gar',x:.72,y:.55,t:'in'}],bk:['Hallway','vu_hall']},
  {id:'vu_kit',pl:'vu',img:'vu_kitchen',lvl:'Smart kitchen',st:'Villa · Kitchen',t:'A practical kitchen for long summer days.',p:'Smart appliances, a cooler packed for the beach, and groceries delivered before you arrive.',fx:.5,bk:['Hallway','vu_hall']},
@@ -438,10 +438,12 @@ const ADD=[
  ['vu_kclub',.85,.72,{l:'Sandpit',t:'The sandpit',p:'A shaded sandpit with buckets and spades.',li:['Shaded play','Buckets and spades','Cleaned daily'],by:['SAL']}],
  ['vu_kclub',.45,.62,{l:'Counsellors',t:'Trained SAL counsellors',p:'Friendly, trained counsellors run the club, with updates and photos in the app.',li:['Trained and vetted counsellors','Daily programme','Photos and updates in the app'],by:['SAL']}]];
 ADD.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
-/* ---- outside buttons: home chef and collection on the image, plus services and smart home ---- */
-{const G=(id,l,to,x,y)=>{const S=SCN[SI[id]];S.go=(S.go||[]).filter(n=>n.to!==to);S.go.push({l,to,x,y,t:'in'})};
- [['din','chef',.56,.74],['ph','chef',.55,.74],['roof','chef',.62,.72],['ua_din','ua_chef',.56,.74],['tw_din','tw_chef',.6,.78],['tw_gar','tw_chef',.65,.66],['vu_liv','vu_chef',.46,.54],['vu_gar','vu_chef',.6,.66],['vu_roof','vu_chef',.6,.86]].forEach(a=>G(a[0],'Home chef',a[1],a[2],a[3]));
- [['bed','shop',.68,.82],['liv','shop',.5,.6],['ph','shop',.3,.78],['ua_bed','ua_shop',.68,.82],['ua_liv','ua_shop',.5,.6],['tw_bed','tw_shop',.67,.86],['tw_liv','tw_shop',.42,.66],['vu_bed','vu_shop',.3,.86],['vu_kids','vu_shop',.78,.82],['vu_liv','vu_shop',.4,.66]].forEach(a=>G(a[0],'SAL home collection',a[1],a[2],a[3]))}
+/* ---- home chef and collection: pop-up buttons on the image ---- */
+{const CHS=['chef','ua_chef','tw_chef','vu_chef','shop','ua_shop','tw_shop','vu_shop'];SCN.forEach(S=>{if(S.go)S.go=S.go.filter(n=>!CHS.includes(n.to));if(S.go&&!S.go.length)delete S.go});
+ const CH=img=>({l:'Home chef',t:'A SAL chef, cooking at your table',p:'Book a SAL chef in the app for a family dinner or a celebration. The chef brings everything, cooks and serves here, and leaves the kitchen spotless.',li:['Chef and server: cooking, plating and table service','The chef’s kit: knives, tools, tableware, linen and candles','Fresh ingredients bought the same day; allergies applied from your profile','Set menus from EGP 1,450 per guest; clean-up included'],by:['SAL','TCS'],img});
+ const CO={l:'SAL home collection',t:'The SAL home collection',p:'The pajamas, robes, towels, cushions and laundry bags you find in every SAL home, ordered in the app and delivered to your door.',li:['Cotton pajamas and waffle robes','Towels, cushions, slippers and laundry bags','Gift sets, gift-wrapped on request','Delivered to your door, added to your SAL account'],by:['SAL'],img:'merch_set'};
+ [['din',.56,.74,'chef_apt'],['ph',.55,.74,'chef_apt'],['roof',.62,.72,'chef_apt'],['ua_din',.56,.74,'chef_apt'],['tw_din',.6,.78,'chef_garden'],['tw_gar',.65,.66,'chef_garden'],['vu_liv',.46,.54,'chef_vacation'],['vu_gar',.6,.66,'chef_vacation'],['vu_roof',.6,.86,'chef_vacation']].forEach(a=>HS.push(Object.assign(CH(a[3]),{s:SI[a[0]],x:a[1],y:a[2]})));
+ [['bed',.68,.82],['liv',.5,.6],['ph',.3,.78],['ua_bed',.68,.82],['ua_liv',.5,.6],['tw_bed',.67,.86],['tw_liv',.42,.66],['vu_bed',.3,.86],['vu_kids',.78,.82],['vu_liv',.4,.66]].forEach(a=>HS.push(Object.assign({},CO,{s:SI[a[0]],x:a[1],y:a[2]})))}
 {const HK={l:'Housekeeping',t:'Housekeeping on your routine',p:'Daily, twice weekly or weekly visits with fresh linen and a made bed, booked and changed in the SAL app.',li:['Daily, twice weekly or weekly','Fresh linen and towels','Timed access, so you don’t need to be home'],by:['SAL']},
  LD={l:'Laundry',t:'Laundry, collected and returned',p:'Leave the bag at the door; laundry and dry cleaning come back washed, pressed and folded.',li:['Pick-up from your door','Wash, press and dry cleaning','Returned folded within 24 hours'],by:['SAL']},
  MT={l:'Maintenance',t:'Something not working?',p:'Report it to Sal in a sentence or a photo; a technician is booked at a time that suits you.',li:['AC, plumbing, electrical and appliances','Technician on call, same-day for urgent jobs','Tracked in the SAL app'],by:['SAL','Roux']},
@@ -456,7 +458,7 @@ ADD.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
  const A=[['bed',.62,.52,HK],['bed',.07,.8,LD],['ua_bed',.62,.52,HK],['ua_bed',.07,.8,LD],['tw_bed',.64,.48,HK],['tw_bed',.04,.82,LD],['vu_bed',.68,.62,HK],['vu_bed',.9,.8,LD],
   ['liv',.62,.84,HK],['ua_liv',.62,.84,HK],['tw_liv',.52,.84,HK],['vu_liv',.66,.78,HK],['vu_hall',.5,.92,HK],
   ['kitc',.08,.56,MT],['ua_kitc',.08,.56,MT],['tw_kit',.94,.62,MT],['vu_kit',.64,.44,MT],['apt',.4,.8,MT],['ua_apt',.4,.8,MT],
-  ['tw_hall',.2,.55,SL],['vu_arr',.42,.6,SL],['vu_hall',.42,.4,SL],
+  ['tw_hall',.21,.45,SL],['vu_arr',.52,.45,SL],['vu_hall',.42,.55,SL],
   ['tw_din',.48,.2,DN],['vu_liv',.22,.48,VC],['vu_liv',.5,.1,CL],['vu_land',.73,.33,VC],['vu_bed',.89,.42,CL],['vu_kids',.72,.4,KD],['vu_roof',.5,.25,MU],['vu_gar',.55,.4,OUT],['tw_gar',.75,.33,OUT],['tw_bed',.72,.25,CL],['tw_bed',.02,.42,VC],['vu_kit',.2,.62,VC]];
  A.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
  /* apartment arrival (Units) */
@@ -508,6 +510,10 @@ const BB=SCN.map(s=>{const d=document.createElement('div');d.className='bb';if(s
 const L=SCN.map((s,i)=>{const d=document.createElement('div');d.className='layer';d.innerHTML='<img '+(s.pl==='nc'?'src':'data-src')+'="img/'+s.img+'.jpg" alt="'+s.lvl+'" decoding="async">';brig.appendChild(d);return d});
 const SUBS={'Reception & concierge':'nc_k3_concierge','Community FoodBox':'nc_k3_foodbox','Café & deli':'nc_k3_cafe','Cooking studio':'nc_kitchen_studio','Delivery pass':'nc_kitchen_pass','Restaurant':'nc_kitchen_restaurant'};HS.forEach(h=>h.sub=h.go?SCN[SI[h.go]].img:(h.img||SUBS[h.l]));
 const bg=(k,z)=>{const h=HS[k];return h.sub?'background-image:url(img/'+h.sub+'.jpg);background-size:cover;background-position:center':'background-image:url(img/'+SCN[h.s].img+'.jpg);background-size:'+z+';background-position:'+(h.x*100)+'% '+(h.y*100)+'%'};
+{const PW=1440,PH=804,bx=(x,y,l)=>{const w=(l.length*7.4+60)/PW,h=36/PH;return x>.66?[x-w,y-h/2,x+.025,y+h/2]:[x-.025,y-h/2,x+w,y+h/2]};
+ SCN.forEach((S,k)=>{const its=(S.go||[]).filter(n=>n.x!=null&&!n.np).concat(HS.filter(h=>h.s===k)),pl=[];
+  its.forEach(it=>{const y0=it.y,st=40/PH;let y=y0,t=0;const hit=y=>{const b=bx(it.x,y,it.l);return pl.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1])};
+   while(hit(y)&&t<24){t++;y=y0+(t%2?1:-1)*st*Math.ceil(t/2);y=Math.min(.95,Math.max(.06,y))}it.y=y;pl.push(bx(it.x,y,it.l))})})}
 HS.forEach((h,i)=>{const e=document.createElement('div');e.className='pin'+(h.x>.66?' left':'');e.style.left=h.x*100+'%';e.style.top=h.y*100+'%';
  e.innerHTML='<div class="pv"><i '+(SCN[h.s].pl==='nc'?'style':'data-bg')+'="'+bg(i,'320%')+'"></i><div><b>'+h.t+'</b><span>Select to explore</span></div></div><button class="pb" aria-label="'+h.l+'"><span class="dot"></span><span class="lab">'+h.l+'</span></button>';
  e.querySelector('.pb').onclick=()=>openP(i);h.el=e;h.ox=h.x;h.oy=h.y;L[h.s].appendChild(e)});
@@ -519,14 +525,14 @@ document.querySelectorAll('.ctg').forEach(b=>b.onclick=()=>{capMin=!capMin;CAPS.
 if(mob()){capMin=true;CAPS.forEach(c=>c.classList.add('min'));$('#bv').classList.add('capmin');document.querySelectorAll('.ctg').forEach(x=>x.textContent='+')}
 document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{if(b.dataset.j!=null)goItem(SCN[+b.dataset.s].go[+b.dataset.j]);else if(b.dataset.h)openP(+b.dataset.h);else if(b.dataset.act==='world')leave()});
 $('#rail').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'"><span>'+NL(i)+'</span><i></i></button>').join('');
-const GRPS={nc:[['Building','k1'],['Arrival','arr'],['Lobby','lobby'],['Elevator','cabin',1],['Floor 1 · Facilities','hall',1,1],['Floor 2–3 · Apartments','apt',1,2],['Floor 4 · Penthouse','ph',1,4],['Rooftop','roof',1,5],['Home chef','chef',1,2],['SAL home collection','shop',1,3],['Leave building','k8']],
- ua:[['Building','ua_ext'],['Arrival','ua_arr'],['Apartment','ua_apt'],['Home chef','ua_chef'],['SAL home collection','ua_shop'],['Switch to twin houses','tw_ext']],
- tw:[['Twin house','tw_ext'],['Arrival','tw_arr'],['Ground floor','tw_hall'],['Upstairs','tw_bed'],['Garden','tw_gar'],['Home chef','tw_chef'],['SAL home collection','tw_shop'],['Switch to apartments','ua_ext']],
- vu:[['The villa','vu_ext'],['Arrival','vu_arr'],['Ground floor','vu_hall'],['Upper floor','vu_land'],['Roof terrace','vu_roof'],['Garden','vu_gar'],['Resort facilities','vu_pool'],['Home chef','vu_chef'],['SAL home collection','vu_shop']]};
-const GOFS={nc:{k1:0,arr:1,lobby:2,kit:2,lift:3,cabin:3,hall:4,well:4,day:4,cow:4,evt:4,salon:4,apt:5,liv:5,bed:5,din:5,kitc:5,ph:6,roof:7,chef:8,shop:9,k8:10,k9:10},
- ua:{ua_ext:0,ua_arr:1,ua_apt:2,ua_liv:2,ua_bed:2,ua_din:2,ua_kitc:2,ua_chef:3,ua_shop:4},
- tw:{tw_ext:0,tw_arr:1,tw_hall:2,tw_liv:2,tw_din:2,tw_kit:2,tw_bed:3,tw_gar:4,tw_chef:5,tw_shop:6},
- vu:{vu_ext:0,vu_arr:1,vu_hall:2,vu_liv:2,vu_kit:2,vu_land:3,vu_bed:3,vu_kids:3,vu_roof:4,vu_gar:5,vu_pool:6,vu_beach:6,vu_kclub:6,vu_chef:7,vu_shop:8}};
+const GRPS={nc:[['Building','k1'],['Arrival','arr'],['Lobby','lobby'],['Elevator','cabin',1],['Floor 1 · Facilities','hall',1,1],['Floor 2–3 · Apartments','apt',1,2],['Floor 4 · Penthouse','ph',1,4],['Rooftop','roof',1,5],['Leave building','k8']],
+ ua:[['Building','ua_ext'],['Arrival','ua_arr'],['Apartment','ua_apt'],['Switch to twin houses','tw_ext']],
+ tw:[['Twin house','tw_ext'],['Arrival','tw_arr'],['Ground floor','tw_hall'],['Upstairs','tw_bed'],['Garden','tw_gar'],['Switch to apartments','ua_ext']],
+ vu:[['The villa','vu_ext'],['Arrival','vu_arr'],['Ground floor','vu_hall'],['Upper floor','vu_land'],['Roof terrace','vu_roof'],['Garden','vu_gar'],['Resort facilities','vu_pool']]};
+const GOFS={nc:{k1:0,arr:1,lobby:2,kit:2,lift:3,cabin:3,hall:4,well:4,day:4,cow:4,evt:4,salon:4,apt:5,liv:5,bed:5,din:5,kitc:5,chef:5,shop:5,ph:6,roof:7,k8:8,k9:8},
+ ua:{ua_ext:0,ua_arr:1,ua_apt:2,ua_liv:2,ua_bed:2,ua_din:2,ua_kitc:2,ua_chef:2,ua_shop:2},
+ tw:{tw_ext:0,tw_arr:1,tw_hall:2,tw_liv:2,tw_din:2,tw_kit:2,tw_bed:3,tw_shop:3,tw_gar:4,tw_chef:4},
+ vu:{vu_ext:0,vu_arr:1,vu_hall:2,vu_liv:2,vu_kit:2,vu_land:3,vu_bed:3,vu_kids:3,vu_shop:3,vu_roof:4,vu_chef:4,vu_gar:5,vu_pool:6,vu_beach:6,vu_kclub:6}};
 let CPL='nc',GRP=GRPS.nc,GOF=GOFS.nc,SB=[];
 function loadPl(pl){SCN.forEach((s,k)=>{if(s.pl!==pl||s.ld)return;s.ld=1;const im=L[k].firstChild;if(im.dataset.src){im.src=im.dataset.src}BB[k].style.backgroundImage='url(img/'+s.img+'.jpg)';L[k].querySelectorAll('[data-bg]').forEach(e=>{e.setAttribute('style',e.dataset.bg);e.removeAttribute('data-bg')})})}
 function setPl(pl){CPL=pl;GRP=GRPS[pl];GOF=GOFS[pl];loadPl(pl);$('#lvlS').textContent='Mountain View · '+{nc:'Buildings',ua:'Units · Apartments',tw:'Units · Twin houses',vu:'Vacation Units'}[pl];
@@ -536,7 +542,10 @@ $('#secB').onclick=()=>{const o=$('#secw').classList.toggle('open');$('#secB').s
 const RB=[...document.querySelectorAll('#rail button')];RB.forEach(b=>b.onclick=()=>animateTo(+b.dataset.i));
 let vw,vh,WL=[],HL=[],LX=[],TL=[];
 function layB(){vw=innerWidth;vh=innerHeight;const W=Math.max(vw,vh*AR),H=W/AR;
- L.forEach((d,i)=>{let lx=W>vw*1.15?cl(vw/2-SCN[i].fx*W,vw-W,0):(vw-W)/2;WL[i]=W;HL[i]=H;LX[i]=lx;TL[i]=(vh-H)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:TL[i]+'px'})});FP.style.fontSize=(H*.0165)+'px';place()}
+ L.forEach((d,i)=>{let lx=W>vw*1.15?cl(vw/2-SCN[i].fx*W,vw-W,0):(vw-W)/2;WL[i]=W;HL[i]=H;LX[i]=lx;TL[i]=(vh-H)/2;Object.assign(d.style,{width:W+'px',height:H+'px',left:lx+'px',top:TL[i]+'px'})});
+ L.forEach((d,k)=>{const x0=-LX[k]/WL[k],x1=(vw-LX[k])/WL[k],y0=(72-TL[k])/HL[k],y1=(vh-24-TL[k])/HL[k];d.querySelectorAll(':scope>.pin').forEach(e=>{if(e.dataset.bx==null){e.dataset.bx=parseFloat(e.style.left)/100;e.dataset.by=parseFloat(e.style.top)/100}
+  const bxv=+e.dataset.bx,byv=+e.dataset.by,pb=e.querySelector('.pb')||e,oL=Math.max(0,-pb.offsetLeft)/WL[k],oR=Math.max(0,pb.offsetLeft+pb.offsetWidth)/WL[k],m=12/WL[k];
+  const x=cl(bxv,x0+oL+m,x1-oR-m),y=cl(byv,y0+.02,y1-.02);e.style.left=x*100+'%';e.style.top=y*100+'%'})});FP.style.fontSize=(H*.0165)+'px';place()}
 function place(){CAPS.forEach((c,k)=>{c.style.left=c.style.top='';if(mob())return;const cw=c.offsetWidth,ch=c.offsetHeight;
  const pts=(SCN[k].clr||[]).map(c=>{const x=LX[k]+c[0]*WL[k],y=TL[k]+c[1]*HL[k];return [x-c[2]*WL[k]/2,y-c[3]*HL[k]/2,x+c[2]*WL[k]/2,y+c[3]*HL[k]/2]}).concat(HS.filter(h=>h.s===k).concat((SCN[k].go||[]).filter(n=>n.x!=null&&!n.np)).map(h=>{const x=LX[k]+h.x*WL[k],y=TL[k]+h.y*HL[k],lw=h.l.length*7.4+64;return h.x>.66?[x-lw,y-24,x+24,y+24]:[x-24,y-24,x+lw,y+24]}));
  const m=Math.max(vw*.035,20),C=[{left:m,top:vh-ch-80},{left:m,top:140},{left:vw-cw-28,top:88},{left:vw-cw-28,top:vh-ch-110},{left:m,top:(vh-ch)/2},{left:vw-cw-28,top:(vh-ch)/2},{left:(vw-cw)/2,top:88}];
