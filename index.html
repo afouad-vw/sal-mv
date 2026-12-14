@@ -445,12 +445,14 @@ ADD.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
  SP={img:'spa_room',l:'Spa treatments',t:'Massage and treatments, downstairs or at home',p:'A quiet treatment room for massages and facials, or a therapist who sets up in your bedroom or on your terrace.',li:['Signature and deep tissue massage','Facials and body treatments','At the spa or in your home, booked in the app'],by:['SAL']},
  HE={img:'doctor_home',l:'Health at home',t:'A doctor when you need one',p:'A doctor or nurse at your door, an online consultation in minutes and medicines delivered, all requested in the app. For emergencies, the SOS button.',li:['A doctor at home within 2 hours, day or night','Nurse visits, lab tests at home and online consultations','Pharmacy delivery with your prescription'],by:['SAL']},
  CO={l:'Company stays',t:'Homes for companies and their people',p:'Executives and relocating staff live in SAL homes on a company account, with one monthly invoice and help settling in.',li:['A company account with one monthly invoice','Rent and services billed to the company','Area tours, a schools shortlist and help with residency papers'],by:['SAL']},
+ MT2={l:'Maintenance',t:'Something not working?',p:'Report it to Sal in a sentence or a photo; a technician is booked at a time that suits you, with timed access so you don’t need to be home.',li:['AC, plumbing, electrical and appliances','Technician on call, same day for urgent jobs','Tracked in the SAL app'],by:['SAL','Roux']},
+ DOC={img:'doctor_home',l:'Doctor at home',t:'A doctor at your door',p:'A doctor or nurse comes to your apartment, day or night, or sees you on a video call in minutes. Medicines are delivered from the pharmacy.',li:['A doctor at home within 2 hours','Nurse visits, lab tests at home and online consultations','Pharmacy delivery with your prescription'],by:['SAL']},
  GR={l:'Groceries & food preps',t:'Groceries before you arrive',p:'Fresh groceries, prepped ingredients and ready-to-cook meals, delivered to the villa, and the fridge stocked before you arrive.',li:['Fresh groceries and essentials','Food preps: washed, chopped and marinated','Ready-to-cook meals for busy beach days'],by:['SAL','MRKT']},
  HG={img:'home_guide',l:'Home guide',t:'Everything about the home, on the wall and in the app',p:'Wi-Fi, how-to videos for every appliance, house rules and the best places nearby, in English and Arabic.',li:['Wi-Fi and short how-to videos','House rules and check-out steps','Pharmacy, supermarket and mosque nearby'],by:['SAL','Roux']};
  [['arr',.3,.92,TR],['arr',.6,.8,SS],['ua_arr',.55,.84,TR],['ua_arr',.14,.6,SS],['tw_arr',.2,.72,TR],['tw_arr',.76,.76,SS],['vu_arr',.2,.74,TR],['vu_arr',.8,.76,SS],
   ['lobby',.6,.86,TO],['tw_liv',.2,.62,TO],['ua_liv',.16,.5,TO],['vu_pool',.36,.8,TO],
   ['well',.78,.76,SP],['well',.3,.86,HE],['ua_bed',.86,.62,SP],['tw_bed',.86,.6,SP],['vu_roof',.26,.6,SP],['ua_apt',.7,.5,HE],['tw_hall',.4,.74,HE],['vu_kit',.45,.7,GR],['vu_bed',.5,.5,HE],
-  ['cow',.6,.82,CO],['tw_hall',.8,.72,CO],['liv',.03,.44,HG],['ua_liv',.03,.44,HG],['tw_hall',.05,.45,HG],['vu_hall',.76,.36,HG]].forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})))}
+  ['cow',.6,.82,CO],['apt',.74,.26,DOC],['bed',.9,.14,MT2],['ua_bed',.9,.14,MT2],['tw_bed',.72,.24,MT2],['vu_bed',.89,.42,MT2],['tw_hall',.8,.72,CO],['liv',.03,.44,HG],['ua_liv',.03,.44,HG],['tw_hall',.05,.45,HG],['vu_hall',.76,.36,HG]].forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})))}
 
 
 /* ---- home chef and collection: pop-up buttons on the image ---- */
@@ -481,10 +483,10 @@ ADD.forEach(([sid,x,y,h])=>HS.push(Object.assign({},h,{s:SI[sid],x,y})));
 
 
 /* ---- one button per service in each home, in the room where it belongs ---- */
-{const PREF={'Housekeeping':/bed$/,'Laundry':/bed$/,'Maintenance':/kitc?$/,'Home chef':/din$|roof$/,'SAL home collection':/bed$/,'Voice & app control':/liv$/,'Smart lock':/apt$|hall$|arr$/,'Community FoodBox':/^lobby$/,'Climate & curtains':/bed$/,'Robot cleaning':/liv$/,'Entertainment':/liv$/,'Welcome host':/arr$/,'Dinner scene':/din$/,'Garden dining':/gar$/,'Groceries & food preps':/kitc?$/,'Smart fridge':/kitc?$/};
+{const PREF={'Housekeeping':/bed$/,'Laundry':/bed$/,'Maintenance':/bed$/,'Home chef':/din$|roof$/,'SAL home collection':/bed$/,'Voice & app control':/liv$/,'Smart lock':/apt$|hall$|arr$/,'Community FoodBox':/^lobby$/,'Climate & curtains':/bed$/,'Robot cleaning':/liv$/,'Entertainment':/liv$/,'Welcome host':/arr$/,'Dinner scene':/din$/,'Garden dining':/gar$/,'Groceries & food preps':/kitc?$/,'Smart fridge':/kitc?$/};
  const keep=new Set();['nc','ua','tw','vu'].forEach(pl=>{const G={};HS.forEach((h,i)=>{if(SCN[h.s].pl!==pl)return;(G[h.l]=G[h.l]||[]).push(i)});
   Object.keys(G).forEach(l=>{const L=G[l],r=PREF[l];keep.add((r&&L.find(i=>r.test(SCN[HS[i].s].id)))??L[0])})});
- const DROP={liv:['Robot cleaning'],ua_liv:['Robot cleaning'],tw_liv:['Robot cleaning'],bed:['Bedside lighting','Blackout curtains','Do not disturb'],ua_bed:['Bedside lighting','Blackout curtains','Do not disturb','Climate & air'],tw_bed:['Climate & curtains'],well:['Personal training'],vu_kit:['Smart oven & hob'],tw_hall:['Arrival scene']};
+ const DROP={liv:['Robot cleaning'],ua_liv:['Robot cleaning'],tw_liv:['Robot cleaning'],bed:['Bedside lighting','Blackout curtains','Do not disturb','Climate & air'],ua_bed:['Bedside lighting','Blackout curtains','Do not disturb','Climate & air','Sleep & wake scenes'],tw_bed:['Climate & curtains','Sleep & wake scenes'],vu_bed:['Climate & curtains'],well:['Personal training'],vu_kit:['Smart oven & hob'],tw_hall:['Arrival scene']};
  for(let i=HS.length-1;i>=0;i--)if(!keep.has(i)||(DROP[SCN[HS[i].s].id]||[]).includes(HS[i].l))HS.splice(i,1)}
 
 /* ---------- loader ---------- */
@@ -905,15 +907,15 @@ try{if(location.hash)history.replaceState(null,'',location.pathname)}catch(e){}
 <script>
 /* ---------- the SAL app inside every building and unit ---------- */
 (()=>{const S=window.SAL;if(!S)return;const {HS,SCN}=S;
- const NM={nav:'Explore & book',stay:'Your stay',svc:'Services',kit:'Food · Cloud Kitchen',chef:'Food · Home chef',cal:'Calendar',well:'Wellness & health',key:'Mobile Key',home:'Smart home',shop:'SAL Shop',move:'Getting around',go:'Experiences',sal:'Sal, the AI concierge',sos:'SOS'};
- const TB={hk:'Housekeeping',ld:'Laundry',mt:'Maintenance',gp:'Garden & pool',menu:'Menu',mkt:'Groceries & preps',orders:'My orders',plan:'Meal plan',cbk:'Book a chef',ckt:'What the chef brings',rooms:'Meeting rooms',hall:'Event hall',near:'Nearby events',cl:'Classes & gym',sp:'Spa & beauty',hl:'Health',dc:'Day care',st:'My stay',gd:'Home guide',co:'Company stay',ap:'Airport',ex:'Tours & trips',pk:'Perks',kit2:'Smart kitchen',scn:'Scenes',rms:'Rooms',sco:'Collection'};
+ const NM={stay:'Stay & book',svc:'Services',kit:'Food · Cloud Kitchen',chef:'Food · Home chef',fac:'Facilities',key:'Mobile Key',home:'Smart home',shop:'SAL Shop',go:'Experiences',sal:'Sal, the AI concierge',sos:'SOS'};
+ const TB={hk:'Housekeeping',ld:'Laundry',mt:'Maintenance',gp:'Garden & pool',menu:'Menu',mkt:'Groceries & preps',orders:'My orders',plan:'Meal plan',cbk:'Book a chef',ckt:'What the chef brings',rooms:'Co-working & rooms',hall:'Event hall',near:'Events nearby',it:'Itineraries',cl:'Fitness & classes',sp:'Spa & beauty',hl:'Health',dc:'Day care',st:'My stay',gd:'Home guide',co:'Company stay',ap:'Airport',ex:'Tours & trips',pk:'Perks',kit2:'Smart kitchen',scn:'Scenes',rms:'Rooms',sco:'Collection'};
  const RULES=[[/home chef|chef’s kit|private chef|garden dining|book a home chef|chef dining/i,'chef','cbk'],[/collection|order in the app|pajamas|towels$|cushions/i,'shop','sco'],
-  [/airport|transfer|chauffeur/i,'move','ap'],[/tours|experiences|day trips/i,'go','ex'],[/spa|massage|salon|grooming|reception & booking/i,'well','sp'],[/doctor|health/i,'well','hl'],
-  [/gym|personal training|classes studio|sauna/i,'well','cl'],[/play corner|activities|reading corner|nap room|counsellor|kids’ summer|splash|sandpit|crafts/i,'well','dc'],
+  [/airport|transfer|chauffeur/i,'svc','ap'],[/tours|experiences|day trips/i,'go','ex'],[/spa|massage|salon|grooming|reception & booking/i,'fac','sp'],[/doctor|health/i,'fac','hl'],
+  [/gym|personal training|classes studio|sauna/i,'fac','cl'],[/play corner|activities|reading corner|nap room|counsellor|kids’ summer|splash|sandpit|crafts/i,'fac','dc'],
   [/short stay|welcome host|welcome back/i,'stay','st'],[/home guide/i,'stay','gd'],[/company/i,'stay','co'],[/away mode/i,'home','scn'],
   [/smart lock|mobile key|biometric|parcels/i,'key',''],[/security|lifeguard|safe swimming/i,'sos',''],[/concierge/i,'sal',''],
   [/groceries|foodbox/i,'kit','mkt'],[/meal plan/i,'kit','plan'],[/delivery pass/i,'kit','orders'],[/restaurant|café|coffee|dining|dinner at home|picnic|bar|poolside|beach service/i,'kit','menu'],
-  [/cooking studio/i,'cal','near'],[/co-working|meeting room|phone booth/i,'cal','rooms'],[/stage|private events|event catering/i,'cal','hall'],
+  [/cooking studio|rooftop|lounge/i,'go','near'],[/co-working|meeting room|phone booth/i,'fac','rooms'],[/stage|private events|event catering/i,'fac','hall'],
   [/fridge|recipe|oven/i,'home','kit2'],[/scene|curtain|light|voice|entertainment|robot|climate|blackout|disturb|bedside|music|irrigation/i,'home',''],
   [/housekeeping|^services$|beach-ready|beach hooks|loungers|outdoor shower|beach kit/i,'svc','hk'],[/laundry/i,'svc','ld'],[/maintenance/i,'svc','mt'],[/garden care|pool & garden|garden and pool/i,'svc','gp']];
  const appOf=h=>{const s=h.l;for(const r of RULES)if(r[0].test(s))return [r[1],r[2]];return ['sal','']};

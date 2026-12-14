@@ -413,7 +413,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .kimg{height:150px;border-radius:16px;background-size:cover;background-position:center;position:relative}
 .kimg .tag{position:absolute;left:10px;top:10px}
 #sb:has(#navd>*) #frow,#sb:has(#navd>*) #fpan{display:none!important}
-@media(max-width:639px){.short .sat{gap:3px}.short .sat .c{width:40px;height:48px}.short .sat .l{font-size:10px;padding:3px 7px}.sat{gap:6px}.sat .c{width:46px;height:58px;border-radius:23px 23px 7px 7px}.sat .l{white-space:normal;text-align:center;max-width:88px;font-size:11px;line-height:1.2;padding:4px 8px}}
+@media(max-width:639px){.sat .l{font-size:11.5px;padding:4px 9px}}
 </style>
 </head>
 <body>
@@ -484,7 +484,8 @@ const IC={
  car:'<path d="M4 16v-4l2-5h12l2 5v4"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/><path d="M6 19v1.5M18 19v1.5M6.5 11h11"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>',
  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7.5 12h2.5l1.2-2.2 1.6 4.2 1.2-2h2.5"/>',
- doc:'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>'
+ doc:'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
+ fac:'<path d="M3 9l9-5 9 5"/><path d="M4 9h16M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 18h18M2.5 21h19"/>'
 };
 const sv=k=>SV(IC[k]);
 function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),3000)}
@@ -606,24 +607,21 @@ let s2seed=3;function rnd2(){s2seed=(s2seed*16807)%2147483647;return s2seed/2147
 (function clk(){const d=new Date();const e=null;if(e)e.textContent='30.03° N · 31.47° E · New Cairo · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');setTimeout(clk,20000)})();
 /* ---------- satellites ---------- */
 const MODS=[
- {id:'nav',l:'Explore & book',ic:'nav'},
- {id:'stay',l:'Your stay',ic:'stay'},
+ {id:'stay',l:'Stay & book',ic:'stay'},
  {id:'svc',l:'Services',ic:'svc',n:1},
  {id:'kit',l:'Food',ic:'kit'},
- {id:'cal',l:'Calendar',ic:'cal',n:2},
+ {id:'fac',l:'Facilities',ic:'fac',n:2},
+ {id:'go',l:'Experiences',ic:'globe'},
  {id:'key',l:'Mobile Key',ic:'key'},
  {id:'home',l:'Smart home',ic:'home'},
- {id:'shop',l:'SAL Shop',ic:'bag'},
- {id:'well',l:'Wellness & health',ic:'heart'},
- {id:'move',l:'Getting around',ic:'car'},
- {id:'go',l:'Experiences',ic:'globe'}];
+ {id:'shop',l:'SAL Shop',ic:'bag'}];
 $('#sats').innerHTML=MODS.map((m,i)=>'<button class="sat" data-m="'+m.id+'" style="transition-delay:'+(i*80)+'ms"><span class="c">'+sv(m.ic)+(m.n?'<span class="n">'+m.n+'</span>':'')+'</span><span class="l">'+m.l+'</span></button>').join('');
 orbCanvas($('#orb'),()=>setTimeout(()=>open('sal'),420));
-function layout(){const W=innerWidth,H=innerHeight,mob=W<640;const os=mob?Math.min(W*.5,200,H*.24):Math.min(H*.44,W*.3,420);const ow=$('#orbw');$('#orb').style.width=$('#orb').style.height=os+'px';fit($('#orb'));
- const cy=mob?H*.27:H*.5;ow.style.top=cy+'px';const bw=$('#bgw'),pt=W<H,IW=pt?1438:2576,IH=pt?2576:1438,sc=Math.max(W/IW,H/IH),iw=IW*sc,ih=IH*sc;bw.style.backgroundImage='url(img/'+(pt?'bg_mob':'bg_web')+'.jpg)';let bx=W/2-.5*iw,by=cy+os*.3-.68*ih;bx=Math.min(0,Math.max(W-iw,bx));by=Math.min(0,Math.max(H-ih,by));bw.style.backgroundSize=iw+'px '+ih+'px';bw.style.backgroundPosition=bx+'px '+by+'px';
+function layout(){const W=innerWidth,H=innerHeight,mob=W<640;const os=mob?Math.min(W*.52,240,H*.3):Math.min(H*.44,W*.3,420);const ow=$('#orbw');$('#orb').style.width=$('#orb').style.height=os+'px';fit($('#orb'));
+ const cy=mob?H*.5:H*.5;ow.style.top=cy+'px';const bw=$('#bgw'),pt=W<H,IW=pt?1438:2576,IH=pt?2576:1438,sc=Math.max(W/IW,H/IH),iw=IW*sc,ih=IH*sc;bw.style.backgroundImage='url(img/'+(pt?'bg_mob':'bg_web')+'.jpg)';let bx=W/2-.5*iw,by=cy+os*.3-.68*ih;bx=Math.min(0,Math.max(W-iw,bx));by=Math.min(0,Math.max(H-ih,by));bw.style.backgroundSize=iw+'px '+ih+'px';bw.style.backgroundPosition=bx+'px '+by+'px';
  $$('.halo').forEach((h,k)=>{const z=os*(1.02+k*.12);h.style.width=h.style.height=z+'px'});
  const rx=mob?W/2-62:Math.min(W*.36,os*1.45),ry=mob?Math.min(H*.33,os*1.35):Math.min(H*.36,os*.92);
- $$('.sat').forEach((s,i)=>{if(mob){const c=i%4,r=Math.floor(i/4),st=Math.max(H*.53,cy+os*.5+(H<740?88:95)),sp=Math.min(H*.135,(H-150-st)/2);document.body.classList.toggle('short',H<740);s.style.left=(W*(c*2+1)/8)+'px';s.style.top=(st+r*sp)+'px';return}const a=-Math.PI/2+i*(Math.PI*2/MODS.length);s.style.left=(W/2+Math.cos(a)*rx)+'px';s.style.top=(cy+Math.sin(a)*ry)+'px'})}
+ $$('.sat').forEach((s,i)=>{const a=-Math.PI/2+i*(Math.PI*2/MODS.length);s.style.left=(W/2+Math.cos(a)*rx)+'px';s.style.top=(cy+Math.sin(a)*ry)+'px'})}
 layout();addEventListener('resize',layout);setTimeout(()=>$('#home').classList.add('ready'),200);
 $$('.sat').forEach(s=>{s.onclick=()=>open(s.dataset.m);const on=()=>{FOCUS=Object.assign({el:s.querySelector('.c')},FMAP[s.dataset.m]);const sm=$('.orbname small');if(sm){sm.dataset.o=sm.dataset.o||sm.textContent;sm.textContent=FOCUS.t}},off=()=>{FOCUS=null;const sm=$('.orbname small');if(sm&&sm.dataset.o)sm.textContent=sm.dataset.o};s.addEventListener('pointerenter',on);s.addEventListener('pointerleave',off);s.addEventListener('focus',on);s.addEventListener('blur',off)});
 $('#orbw').onclick=e=>{if(e.target.id!=='orb')open('sal')};$('#orbw').onkeydown=e=>{if(e.key==='Enter')open('sal')};
@@ -636,7 +634,7 @@ function open(id,tab,arg){closePops();FOCUS=null;cur=id;const m=META[id];$('#shI
  $$('.tabs',$('#sb')).forEach(tb=>{const bs=$$('button',tb);bs.forEach(b=>b.onclick=()=>tabTo(b.dataset.t))});
  if(INIT[id])INIT[id](arg);if(tab)tabTo(tab);
  $('#scrim').classList.add('on');$('#sheet').classList.add('on')}
-function tabTo(t){const sb=$('#sb');$$('.tabs button',sb).forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane',sb).forEach(p=>p.classList.toggle('on',p.dataset.t===t));if(PANE[t])PANE[t]()}
+function tabTo(t){const sb=$('#sb');$$('.tabs button',sb).forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane',sb).forEach(p=>p.classList.toggle('on',p.dataset.t===t));if(PANE[t])PANE[t]();if(window.onTab)onTab(t)}
 function close(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');if(cur==='sal'){orbMode='idle';try{speechSynthesis.cancel()}catch(e){}}cur=null}
 $('#shX').onclick=close;$('#scrim').onclick=()=>{close();closePops()};addEventListener('keydown',e=>{if(e.key==='Escape'){close();closePops()}});
 const tabs=(arr)=>'<div class="tabs">'+arr.map((t,i)=>'<button data-t="'+t[0]+'"'+(i?'':' class="on"')+'>'+t[1]+'</button>').join('')+'</div>';
@@ -1073,9 +1071,60 @@ PANE.short=()=>{navK='short';budUI();homesFill()};PANE.long=()=>{navK='long';bud
  $('#fbr').oninput=e=>{FL.max[navK]=+e.target.value;budUI();homesFill()};
  $('#frs').onclick=()=>{FL={bed:0,max:{short:BUD.short[1],long:BUD.long[1]},feat:[],sort:'pick'};open('nav')};$('#fok').onclick=()=>{$('#fpan').style.display='none'}}}
 
+/* ================= regrouped app: 8 sections around Sal ================= */
+META.stay=['Stay & book','stay'];META.svc=['Services','svc'];META.fac=['Facilities','fac'];META.go=['Experiences','globe'];
+FMAP.stay={mine:1,t:'Your stay, your home guide, and homes to book'};FMAP.svc={floors:[2,3,4],t:'Housekeeping, laundry, repairs and getting around'};FMAP.fac={floors:[1],t:'Floor 1 · fitness, spa, health, day care, co-working, events'};FMAP.go={roof:1,t:'Tours, itineraries, events, dining out and perks'};
+NOTS.forEach(n=>{n[1]={cal:'fac',nav:'stay',chef:'kit',move:'svc',well:'fac'}[n[1]]||n[1]});
+SC.forEach(s=>{const m={cal:'fac',nav:'stay',move:'svc',well:'fac'}[s.act[2]];if(m)s.act[2]=m});
+
+/* merge several sections into one: one tab bar, the extras of each part shown only with its own tabs */
+let MOWN={};
+function MERGE(id,title,sub,parts,order){
+ const FN=parts.map(p=>[R[p[0]],INIT[p[0]]]);
+ R[id]=a=>{const box=document.createElement('div'),T={},P={},X=[];MOWN={};
+  parts.forEach(([m,only,lab],pi)=>{box.innerHTML=FN[pi][0](a);const tb=box.querySelector('.tabs'),L={};if(tb)[...tb.children].forEach(b=>L[b.dataset.t]=b.textContent);
+   [...box.children].forEach(el=>{if(el.classList.contains('pane')){const t=el.dataset.t;if(only&&!only.includes(t))return;el.classList.remove('on');P[t]=el.outerHTML;T[t]=(lab&&lab[t])||L[t];MOWN[t]=m}
+    else if(el===tb||el.tagName==='H2'||el.classList.contains('sub')||el.classList.contains('fsw'))return;else{el.setAttribute('data-x',m);X.push(el.outerHTML)}})});
+  const ks=(order||Object.keys(P)).filter(k=>P[k]);
+  return '<h2>'+title+'</h2><p class="sub">'+(typeof sub==='function'?sub():sub)+'</p>'+tabs(ks.map(k=>[k,T[k]]))+X.join('')+ks.map((k,i)=>i?P[k]:P[k].replace('class="pane"','class="pane on"')).join('')};
+ INIT[id]=a=>{parts.forEach(([m,,,noInit],pi)=>{if(!noInit&&FN[pi][1])FN[pi][1](a)});const f=$('#sb .tabs button');if(f)onTab(f.dataset.t)}}
+window.onTab=t=>{const m=MOWN[t];$$('#sb [data-x]').forEach(e=>e.style.display=e.dataset.x===m?'':'none')};
+
+/* itineraries, built with Sal */
+const ITN={day:[['05:15','Pick-up from your door','Driver · SUV'],['06:00','Pyramids at sunrise','Private Egyptologist'],['09:00','Breakfast with a view of the pyramids','Table booked'],['11:30','Grand Egyptian Museum','Timed tickets · guide'],['15:00','Back home to rest','Cloud Kitchen lunch at 15:30'],['18:30','Nile felucca at sunset','Private boat · mezze'],['20:30','Dinner: Egyptian home cooking','Table for 4 · nut-free']],
+ day2:[['10:00','Old Cairo walking tour','Guide · 4 hours'],['13:00','Lunch at a historic café','Table booked'],['15:00','Khan el-Khalili and the spice market','Guide stays with you'],['19:30','Concert at the opera house','Best seats · driver there and back']]};
+let itOn=false,itDays='1 day';
+R.itin=()=>tabs([['it','Itineraries']])+pane('it',aiNote('<b>Sal:</b> tell me how long, what you love and who’s coming. I’ll build a plan with drivers, guides, tables and tickets, then book it all in one go.')+
+ '<div class="g2 mt"><div class="box"><h4>Build a plan with Sal</h4><p class="note" style="margin:6px 0">How long?</p><div class="chips" id="itd">'+['Half day','1 day','2 days','Weekend'].map(c=>'<button class="chip'+(c===itDays?' on':'')+'">'+c+'</button>').join('')+'</div>'+
+ '<p class="note" style="margin:14px 0 6px">What do you love?</p><div class="chips" id="iti">'+['History','Food','The Nile','Desert','Shopping','Art & music','Kids'].map((c,i)=>'<button class="chip tg'+(i<3?' on':'')+'">'+c+'</button>').join('')+'</div>'+
+ '<p class="note" style="margin:14px 0 6px">Pace</p><div class="chips" id="itp">'+['Relaxed','Balanced','Full'].map((c,i)=>'<button class="chip'+(i===1?' on':'')+'">'+c+'</button>').join('')+'</div>'+
+ '<label class="fld mt"><span>Anything else?</span><input class="inp" id="itx" placeholder="e.g. my parents are visiting, no long walks"></label><button class="btn gr mt" id="itb">'+sv('sal')+'Build with Sal</button></div>'+
+ '<div class="box"><h4>Saved itineraries</h4>'+[['Parents’ first weekend in Cairo','2 days · 4 guests · booked'],['A day on the Nile','1 day · 2 guests · draft'],['Kids’ museum morning','Half day · 3 guests · booked']].map(x=>'<div class="li"><div class="sp"><b>'+x[0]+'</b><small>'+x[1]+'</small></div><button class="chip">Open</button></div>').join('')+'</div></div><div id="itr"></div>',1);
+function itDraw(){const two=/2 days|Weekend/.test(itDays),half=itDays==='Half day',L=half?ITN.day.slice(0,3):ITN.day,tot=half?9800:two?31400:22600;
+ $('#itr').innerHTML='<div class="box"><div class="row"><div class="sp"><h4>Your plan · '+itDays+'</h4><p class="m" style="margin:0">Built by Sal for 4 guests · drivers, guides, tables and tickets included</p></div><span class="tag g">✦ Sal</span></div>'+
+  [['Saturday',L]].concat(two?[['Sunday',ITN.day2]]:[]).map(d=>'<p class="note" style="margin:14px 0 4px">'+d[0]+'</p>'+d[1].map(e=>'<div class="ag"><time>'+e[0]+'</time><i class="g"></i><div><b>'+e[1]+'</b><small>'+e[2]+'</small></div><button class="chip">Swap</button></div>').join('')).join('')+
+  '<div class="row mt" style="gap:8px;flex-wrap:wrap"><div class="price sp">EGP '+tot.toLocaleString()+' <small class="mute">total</small></div><button class="btn gh" id="itc">Ask Sal to change</button><button class="btn gr" id="itk">Book everything</button></div></div>';
+ $('#itc').onclick=()=>open('sal');$('#itk').onclick=()=>toast('Booked · drivers, guides, tables and tickets confirmed');$$('#itr .chip').forEach(c=>c.onclick=()=>toast('Sal is finding an alternative…'))}
+INIT.itin=a=>{const one=s=>$$(s).forEach(b=>b.onclick=()=>{$$(s).forEach(x=>x.classList.toggle('on',x===b))});one('#itp .chip');$$('#itd .chip').forEach(b=>b.onclick=()=>{itDays=b.textContent;$$('#itd .chip').forEach(x=>x.classList.toggle('on',x===b));if(itOn)itDraw()});
+ $$('#iti .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));$('#itb').onclick=()=>{$('#itr').innerHTML='<div class="box">'+aiNote('<b>Sal</b> is building your plan…')+'</div>';setTimeout(()=>{itOn=true;itDraw()},1100)};if(a==='fromSal'){itDays='2 days';itOn=true}if(itOn)itDraw()};
+INIT.near=()=>$$('.rsvp').forEach(b=>b.onclick=()=>{const on=b.classList.toggle('on');b.textContent=on?'Going':'RSVP';if(on)toast('Added to your bookings')});
+R.near=()=>R.cal();
+
+MERGE('stay','Stay & book','Your stay, your home guide and the next SAL home to book, for a few nights or a few years.',[['stay'],['nav',null,{short:'Book a stay',long:'Rent a home'}]],['st','gd','co','short','long']);
+MERGE('svc','Services','Housekeeping, laundry, repairs and getting around, on your schedule.',[['svc'],['move',null,{ap:'Airport',ch:'Chauffeur',cr:'Car rental'}]],['hk','ld','mt','gp','ap','ch','cr']);
+MERGE('fac','Facilities',()=>UNIT==='bld'?'Everything on the facilities floor, booked in one place: fitness, spa, health, day care, co-working and the event hall.':'The clubhouse, the spa at home, health and day care, booked in one place.',
+ [['well',null,{cl:'Fitness & classes'}],['cal',['rooms','hall','mine'],{rooms:'Co-working & rooms',mine:'My bookings'}]],['cl','sp','hl','dc','rooms','hall','mine']);
+MERGE('go','Experiences','Tours, itineraries, events, tables and tickets, planned by Sal with pick-up from your door.',[['go'],['itin'],['near',['near'],{near:'Events nearby'},1]],['ex','it','near','do','pk']);
+{const ig=INIT.go;INIT.go=a=>{ig(a);INIT.near()}}
+
+/* buttons that pointed at old sections */
+{const ik=INIT.key;INIT.key=a=>{ik(a);$$('[data-go]',$('#sb')).forEach(b=>b.onclick=()=>open('fac',/class/i.test(b.textContent)?'cl':'rooms'))}}
+{const is=INIT.stay;INIT.stay=a=>{is(a);const b=$('#stm');if(b)b.onclick=()=>tabTo('ap')}}
+SC.unshift({q:'Build a 2-day plan for my parents',qa:'اعمل برنامج يومين لأهلي',k:['itinerary','plan for','2-day','weekend plan','برنامج'],a:'Here’s a two-day plan for four: the Pyramids at sunrise and the Grand Egyptian Museum on Saturday, Old Cairo and the opera on Sunday. Short walks only, with a driver throughout. Want me to book it all?',aa:'جهزت برنامج يومين: الأهرامات والمتحف الكبير يوم السبت، ومصر القديمة والأوبرا يوم الأحد، مع سواق طول الوقت.',ag:['Sal','Bookings'],act:['Itinerary · 2 days · 4 guests','Drivers, guides, tables, tickets','go','it']});
+
 /* deep links: index.html#module/tab, and ?u=bld|twin|villa */
 (()=>{const q=new URLSearchParams(location.search),u=q.get('u');if(u&&UNITS[u])setUnit(u);
- const go=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const [m,t]=h.split('/');if(R[m]){if(m==='stay'&&q.get('k'))stayK=q.get('k');open(m,t||null)}};
+ const go=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;let [m,t]=h.split('/');const AL={nav:'stay',move:'svc',well:'fac',cal:t==='near'?'go':'fac',chef:'kit'};if(AL[m]&&m!=='chef')m=AL[m];if(R[m]){if(m==='stay'&&q.get('k'))stayK=q.get('k');open(m,t||null)}};
  if(location.hash)setTimeout(go,450);addEventListener('hashchange',go)})();
 
 </script>
